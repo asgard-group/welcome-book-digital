@@ -1956,7 +1956,6 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
           <div className="flex items-center justify-between">
             <div>
               <h1 className="text-2xl font-semibold text-[#1c2626]">Welcome books</h1>
-              <p className="text-sm text-[#1c2626]/50 mt-0.5">Gérez vos logements et les accès voyageurs.</p>
             </div>
             <div className="flex items-center gap-2">
               <button
