@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { Plus, Eye, Key, LogOut, X, Copy, Check, Trash2, ChevronLeft, ChevronUp, ChevronDown, Mail, Download, RefreshCw } from "lucide-react";
+import { Plus, Eye, Key, LogOut, X, Copy, Check, Trash2, ChevronLeft, ChevronUp, ChevronDown, Mail, Download, RefreshCw, ClipboardCheck } from "lucide-react";
 import joroLogo from "@/assets/joro-living-logo.png";
 import { SERVICE_ICON_OPTIONS } from "@/lib/serviceIcons";
 import { DEFAULT_BACKGROUND_URL, setAdminPreview } from "@/property/useProperty";
@@ -1563,10 +1563,191 @@ function GuestEmailsScreen({ header, onBack, onLogout }: { header: React.ReactNo
   );
 }
 
+/* ─── Check-ins en ligne ─────────────────────────────────────────────────── */
+type CheckinRow = {
+  key: string; buildingId: string; buildingName: string; lastName: string; firstName: string; nationality?: string;
+  email: string; phone?: string; arrivalDate: string; arrivalTime: string; requests?: string; lang?: "fr" | "en";
+  marketing?: boolean; createdAt: number;
+};
+
+function CheckinsScreen({ header, buildings, onBack, onLogout }: { header: React.ReactNode; buildings: BuildingOption[]; onBack: () => void; onLogout: () => void }) {
+  const [rows, setRows] = useState<CheckinRow[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [building, setBuilding] = useState("all");
+  const [notifyEmail, setNotifyEmail] = useState("");
+  const [emailReady, setEmailReady] = useState(true);
+
+  const load = async () => {
+    setLoading(true);
+    try {
+      const res = await fetch("/api/checkins", { credentials: "include" });
+      if (res.status === 401) { onLogout(); return; }
+      if (!res.ok) throw new Error("load_failed");
+      const body = await res.json();
+      setRows(body.checkins ?? []);
+      setNotifyEmail(body.notifyEmail ?? "");
+      setEmailReady(!!body.emailReady);
+    } catch {
+      toast.error("Impossible de charger les check-ins.");
+    } finally {
+      setLoading(false);
+    }
+  };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(() => { load(); }, []);
+
+  const saveNotify = async () => {
+    const value = notifyEmail.trim();
+    if (value && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) return toast.error("Cette adresse email n'est pas valide.");
+    const res = await fetch("/api/checkins", {
+      method: "PUT", credentials: "include", headers: { "content-type": "application/json" },
+      body: JSON.stringify({ notifyEmail: value }),
+    });
+    if (res.status === 401) { onLogout(); return; }
+    if (!res.ok) return toast.error("Erreur lors de l'enregistrement.");
+    toast.success(value ? "Adresse enregistrée." : "Adresse retirée : plus de récap par email.");
+  };
+
+  const copyLink = async (id: string) => {
+    try {
+      await navigator.clipboard.writeText(`${window.location.origin}/check-in/${id}`);
+      toast.success("Lien copié.");
+    } catch {
+      toast.error("Impossible de copier.");
+    }
+  };
+
+  const shown = rows.filter((r) => building === "all" || r.buildingId === building);
+  const dateFr = (d: string) => new Date(`${d}T12:00:00`).toLocaleDateString("fr-FR", { dateStyle: "medium" });
+
+  const exportCsv = () => {
+    const cell = (v: string) => `"${v.replace(/"/g, '""')}"`;
+    const lines = [
+      ["Logement", "Nom", "Prénom", "Email", "Téléphone", "Nationalité", "Date d'arrivée", "Heure d'arrivée", "Autres demandes", "Offres acceptées", "Langue", "Enregistré le"].map(cell).join(";"),
+      ...shown.map((r) => [
+        r.buildingName, r.lastName, r.firstName, r.email, r.phone ?? "", r.nationality ?? "", r.arrivalDate, r.arrivalTime,
+        r.requests ?? "", r.marketing ? "oui" : "non", r.lang ?? "", new Date(r.createdAt).toLocaleString("fr-FR"),
+      ].map(cell).join(";")),
+    ];
+    const url = URL.createObjectURL(new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8" }));
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `check-ins-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const remove = async (row: CheckinRow) => {
+    if (!confirm(`Supprimer définitivement le check-in de ${row.firstName} ${row.lastName} ?`)) return;
+    const res = await fetch(`/api/checkins?key=${encodeURIComponent(row.key)}`, { method: "DELETE", credentials: "include" });
+    if (res.status === 401) { onLogout(); return; }
+    if (!res.ok) { toast.error("Erreur lors de la suppression."); return; }
+    setRows((prev) => prev.filter((r) => r.key !== row.key));
+    toast.success("Check-in supprimé.");
+  };
+
+  const btn = "flex items-center gap-2 rounded-xl border border-black/15 bg-white px-3.5 py-2 text-sm text-[#1c2626] hover:bg-black/4 transition disabled:opacity-40";
+  return (
+    <div className={`min-h-screen w-full ${cream}`}>
+      {header}
+      <main className="mx-auto max-w-5xl px-6 py-10 space-y-6">
+        <button onClick={onBack} className="flex items-center gap-1 text-sm text-[#1c2626]/60 hover:text-[#1c2626] transition">
+          <ChevronLeft className="h-4 w-4" /> Retour
+        </button>
+        <div>
+          <h1 className="text-2xl font-semibold text-[#1c2626]">Check-ins en ligne</h1>
+          <p className="text-sm text-[#1c2626]/50 mt-0.5">Formulaires remplis par les voyageurs avant leur arrivée, du plus récent au plus ancien.</p>
+        </div>
+
+        <div className={`${card} p-5 space-y-3`}>
+          <p className="text-sm font-semibold text-[#1c2626]">Liens à envoyer aux voyageurs</p>
+          <p className="text-xs text-[#1c2626]/50">Un lien par logement, à coller dans le message d'avant-arrivée. Le voyageur indique lui-même sa date et son heure d'arrivée.</p>
+          <div className="divide-y divide-black/8">
+            {buildings.map((b) => (
+              <div key={b.id} className="flex items-center gap-3 py-2.5">
+                <div className="min-w-0 flex-1">
+                  <p className="text-sm font-medium text-[#1c2626] truncate">{b.name}</p>
+                  <p className="text-xs text-[#1c2626]/40 truncate">{window.location.origin}/check-in/{b.id}</p>
+                </div>
+                <button type="button" onClick={() => copyLink(b.id)} className={btn}><Copy className="h-4 w-4" /> Copier le lien</button>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className={`${card} p-5 space-y-2`}>
+          <label className="text-sm font-semibold text-[#1c2626]" htmlFor="notify-email">Adresse qui reçoit le récap</label>
+          <p className="text-xs text-[#1c2626]/50">Un email est envoyé à cette adresse dès qu'un voyageur finalise son check-in. Laissez vide pour ne pas recevoir de récap : les check-ins restent visibles ici.</p>
+          <div className="flex flex-wrap items-center gap-2">
+            <input
+              id="notify-email" type="email" value={notifyEmail} onChange={(e) => setNotifyEmail(e.target.value)}
+              placeholder="reservation@…" className={`${inputCls} max-w-sm bg-white`}
+            />
+            <button type="button" onClick={saveNotify} className={btn}>Enregistrer</button>
+          </div>
+          {!emailReady && (
+            <p className="text-xs text-amber-700">L'envoi d'emails n'est pas encore configuré sur le site (clé Resend absente) : aucun récap ne partira tant qu'elle n'est pas ajoutée dans les réglages Netlify.</p>
+          )}
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <Select value={building} onValueChange={setBuilding}>
+            <SelectTrigger className="h-auto w-[280px] max-w-full rounded-xl border-black/15 bg-white px-3.5 py-2 text-sm text-[#1c2626]">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">Tous les logements ({rows.length})</SelectItem>
+              {buildings.map((b) => (
+                <SelectItem key={b.id} value={b.id}>{b.name} ({rows.filter((r) => r.buildingId === b.id).length})</SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          <div className="ml-auto flex items-center gap-2">
+            <button className={btn} onClick={exportCsv} disabled={shown.length === 0}><Download className="h-4 w-4" /> Exporter en CSV</button>
+            <button className={btn} onClick={load} disabled={loading}><RefreshCw className="h-4 w-4" /> Actualiser</button>
+          </div>
+        </div>
+
+        {loading ? (
+          <div className="space-y-2">{[1, 2, 3].map((i) => <div key={i} className={`${card} h-20 animate-pulse`} />)}</div>
+        ) : shown.length === 0 ? (
+          <div className={`${card} px-6 py-10 text-center`}>
+            <p className="text-sm text-[#1c2626]/50">Aucun check-in pour le moment.</p>
+          </div>
+        ) : (
+          <div className={`${card} divide-y divide-black/8 overflow-hidden`}>
+            {shown.map((r) => (
+              <div key={r.key} className="flex items-start gap-4 px-5 py-4">
+                <div className="min-w-0 flex-1 space-y-0.5">
+                  <p className="flex flex-wrap items-center gap-2 text-sm font-medium text-[#1c2626]">
+                    <span>{r.firstName} {r.lastName}</span>
+                    {r.marketing && <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-medium text-emerald-700">Offres acceptées</span>}
+                  </p>
+                  <p className="text-sm text-[#1c2626]/80">Arrive le {dateFr(r.arrivalDate)} à {r.arrivalTime} · {r.buildingName}</p>
+                  <p className="text-xs text-[#1c2626]/50 break-words">
+                    {r.email}{r.phone ? ` · ${r.phone}` : ""}{r.nationality ? ` · ${r.nationality}` : ""}
+                  </p>
+                  {r.requests && <p className="text-sm text-[#1c2626]/70 whitespace-pre-line pt-1">« {r.requests} »</p>}
+                  <p className="text-xs text-[#1c2626]/40 pt-0.5">
+                    Envoyé le {new Date(r.createdAt).toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short" })}
+                    {r.lang ? ` · ${r.lang === "en" ? "Anglais" : "Français"}` : ""}
+                  </p>
+                </div>
+                <RemoveButton onClick={() => remove(r)} />
+              </div>
+            ))}
+          </div>
+        )}
+      </main>
+    </div>
+  );
+}
+
 /* ─── Dashboard ──────────────────────────────────────────────────────────── */
 type DashboardView =
   | { screen: "dashboard" }
   | { screen: "emails" }
+  | { screen: "checkins" }
   | { screen: "new" }
   | { screen: "edit"; slug: string };
 
@@ -1734,6 +1915,10 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
     </header>
   );
 
+  if (view.screen === "checkins") {
+    return <CheckinsScreen header={header} buildings={buildings} onBack={() => setView({ screen: "dashboard" })} onLogout={onLogout} />;
+  }
+
   if (view.screen === "emails") {
     return <GuestEmailsScreen header={header} onBack={() => setView({ screen: "dashboard" })} onLogout={onLogout} />;
   }
@@ -1774,6 +1959,12 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
               <p className="text-sm text-[#1c2626]/50 mt-0.5">Gérez vos logements et les accès voyageurs.</p>
             </div>
             <div className="flex items-center gap-2">
+              <button
+                className="flex items-center gap-2 rounded-xl border border-black/15 bg-white px-4 py-2.5 text-sm font-medium text-[#1c2626] hover:bg-black/4 transition"
+                onClick={() => setView({ screen: "checkins" })}
+              >
+                <ClipboardCheck className="h-4 w-4" /> Check-ins
+              </button>
               <button
                 className="flex items-center gap-2 rounded-xl border border-black/15 bg-white px-4 py-2.5 text-sm font-medium text-[#1c2626] hover:bg-black/4 transition"
                 onClick={() => setView({ screen: "emails" })}

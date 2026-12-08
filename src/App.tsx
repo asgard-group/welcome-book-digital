@@ -10,6 +10,7 @@ import { DesktopFrame } from "@/components/DesktopFrame";
 import Welcome from "./pages/Welcome";
 import Onboarding from "./pages/Onboarding";
 import Access from "./pages/Access";
+import OnlineCheckin from "./pages/OnlineCheckin";
 import Admin from "./pages/Admin";
 import Checkin from "./pages/Checkin";
 import Checkout from "./pages/Checkout";
@@ -47,6 +48,9 @@ const App = () => (
             <Routes>
               {/* Public: magic-link landing (no valid session yet). Static paths win over :buildingSlug. */}
               <Route path="/access" element={<Access />} />
+
+              {/* Public: check-in en ligne d'un logement (lien envoyé au voyageur avant l'arrivée, sans magic link). */}
+              <Route path="/check-in/:buildingSlug" element={<OnlineCheckin />} />
 
               {/* Public: admin login + link issuance, gated by its own server-side password */}
               <Route path="/admin" element={<Admin />} />
