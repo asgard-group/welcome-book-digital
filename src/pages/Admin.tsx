@@ -1576,8 +1576,6 @@ function CheckinsScreen({ header, buildings, onBack, onLogout }: { header: React
   const [building, setBuilding] = useState("all");
   const [notifyEmail, setNotifyEmail] = useState("");
   const [emailReady, setEmailReady] = useState(true);
-  const [previewOpen, setPreviewOpen] = useState(false);
-  const [previewId, setPreviewId] = useState(buildings[0]?.id ?? "");
 
   const load = async () => {
     setLoading(true);
@@ -1675,36 +1673,6 @@ function CheckinsScreen({ header, buildings, onBack, onLogout }: { header: React
               </div>
             ))}
           </div>
-        </div>
-
-        <div className={`${card} p-5 space-y-3`}>
-          <div className="flex flex-wrap items-center gap-2">
-            <p className="text-sm font-semibold text-[#1c2626]">Aperçu du formulaire</p>
-            <button type="button" onClick={() => setPreviewOpen((o) => !o)} className={`${btn} ml-auto`}>
-              <Eye className="h-4 w-4" /> {previewOpen ? "Masquer l'aperçu" : "Voir l'aperçu"}
-            </button>
-          </div>
-          {previewOpen && (
-            <>
-              <p className="text-xs text-[#1c2626]/50">Ce que voit le voyageur sur son téléphone. C'est un aperçu : rien n'est envoyé ni enregistré.</p>
-              <Select value={previewId} onValueChange={setPreviewId}>
-                <SelectTrigger className="h-auto w-[280px] max-w-full rounded-xl border-black/15 bg-white px-3.5 py-2 text-sm text-[#1c2626]">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {buildings.map((b) => <SelectItem key={b.id} value={b.id}>{b.name}</SelectItem>)}
-                </SelectContent>
-              </Select>
-              {previewId && (
-                <iframe
-                  key={previewId}
-                  title="Aperçu du formulaire de check-in"
-                  src={`/check-in/${previewId}?preview=1`}
-                  className="mx-auto block h-[720px] w-full max-w-[390px] rounded-2xl border border-black/15 bg-white"
-                />
-              )}
-            </>
-          )}
         </div>
 
         <div className={`${card} p-5 space-y-2`}>

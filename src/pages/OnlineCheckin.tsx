@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useParams, useSearchParams } from "react-router-dom";
+import { useParams } from "react-router-dom";
 import { toast } from "sonner";
 import logo from "@/assets/joro-living-logo.png";
 import { useLanguage } from "@/i18n/LanguageContext";
@@ -18,9 +18,6 @@ export default function OnlineCheckin() {
   const { buildingSlug } = useParams<{ buildingSlug: string }>();
   const { t, lang, setLang } = useLanguage();
   const c = t.onlineCheckin;
-  // ?preview=1 : aperçu depuis l'admin — le formulaire s'affiche normalement mais rien n'est envoyé ni enregistré.
-  const [params] = useSearchParams();
-  const preview = params.get("preview") === "1";
 
   const [name, setName] = useState<string | null | undefined>(undefined); // undefined = chargement, null = inconnu
   const [form, setForm] = useState({
@@ -47,7 +44,6 @@ export default function OnlineCheckin() {
     e.preventDefault();
     const ok = form.lastName.trim() && form.firstName.trim() && EMAIL_RE.test(form.email.trim()) && form.arrivalDate && form.arrivalTime;
     if (!ok) return toast.error(c.invalid);
-    if (preview) return toast.message("Aperçu : rien n'est envoyé ni enregistré.");
     setSending(true);
     try {
       const res = await fetch("/api/checkin", {
