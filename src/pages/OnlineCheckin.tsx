@@ -3,7 +3,6 @@ import { useParams } from "react-router-dom";
 import { toast } from "sonner";
 import logo from "@/assets/joro-living-logo.png";
 import { useLanguage } from "@/i18n/LanguageContext";
-import { DEFAULT_BACKGROUND_URL } from "@/property/useProperty";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const field =
@@ -70,8 +69,8 @@ export default function OnlineCheckin() {
 
   return (
     <div className="min-h-screen w-full relative bg-brand-ink">
-      <img src={DEFAULT_BACKGROUND_URL} alt="" className="fixed inset-0 h-full w-full object-cover" />
-      <div className="fixed inset-0 bg-brand-ink/70" />
+      <img src="/checkin-background.webp" alt="" className="fixed inset-0 h-full w-full object-cover object-center" />
+      <div className="fixed inset-0 bg-brand-ink/45" />
 
       <div className="relative z-10 mx-auto w-full max-w-[520px] px-5 py-8">
         <div className="flex items-center justify-between">
