@@ -49,7 +49,9 @@ const App = () => (
               {/* Public: magic-link landing (no valid session yet). Static paths win over :buildingSlug. */}
               <Route path="/access" element={<Access />} />
 
-              {/* Public: check-in en ligne d'un logement (lien envoyé au voyageur avant l'arrivée, sans magic link). */}
+              {/* Public: check-in en ligne (lien unique envoyé au voyageur avant l'arrivée, sans magic link).
+                  /check-in/<logement> reste valable (logement présélectionné). */}
+              <Route path="/check-in" element={<OnlineCheckin />} />
               <Route path="/check-in/:buildingSlug" element={<OnlineCheckin />} />
 
               {/* Public: admin login + link issuance, gated by its own server-side password */}
