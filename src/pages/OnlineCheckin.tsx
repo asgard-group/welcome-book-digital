@@ -3,7 +3,6 @@ import { useParams } from "react-router-dom";
 import { toast } from "sonner";
 import logo from "@/assets/joro-living-logo.png";
 import { useLanguage } from "@/i18n/LanguageContext";
-import { DEFAULT_BACKGROUND_URL } from "@/property/useProperty";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const field =
@@ -12,14 +11,17 @@ const label = "block text-sm font-medium text-white mb-1";
 
 /**
  * Check-in en ligne : page publique (lien envoyé au voyageur avant son arrivée, sans magic link).
- * Elle n'affiche que le nom du logement ; l'adresse et les codes restent derrière le lien magique.
+ * Un seul lien pour tous les logements : le voyageur choisit le sien dans une liste
+ * (ou il est présélectionné par un ancien lien /check-in/<logement>).
+ * Seuls les noms publics des logements sont exposés ; l'adresse et les codes restent derrière le lien magique.
  */
 export default function OnlineCheckin() {
   const { buildingSlug } = useParams<{ buildingSlug: string }>();
   const { t, lang, setLang } = useLanguage();
   const c = t.onlineCheckin;
 
-  const [name, setName] = useState<string | null | undefined>(undefined); // undefined = chargement, null = inconnu
+  const [buildings, setBuildings] = useState<{ id: string; name: string }[] | undefined>(undefined); // undefined = chargement
+  const [slug, setSlug] = useState(buildingSlug ?? "");
   const [form, setForm] = useState({
     lastName: "", firstName: "", nationality: "", email: "", phone: "",
     arrivalDate: "", arrivalTime: "", requests: "", website: "",
@@ -30,10 +32,10 @@ export default function OnlineCheckin() {
   const [done, setDone] = useState(false);
 
   useEffect(() => {
-    fetch(`/api/checkin?slug=${encodeURIComponent(buildingSlug ?? "")}`)
-      .then(async (r) => setName(r.ok ? (await r.json()).name : null))
-      .catch(() => setName(null));
-  }, [buildingSlug]);
+    fetch("/api/checkin")
+      .then(async (r) => setBuildings(r.ok ? (await r.json()).buildings : []))
+      .catch(() => setBuildings([]));
+  }, []);
 
   const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
     setForm((f) => ({ ...f, [k]: e.target.value }));
@@ -42,14 +44,14 @@ export default function OnlineCheckin() {
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const ok = form.lastName.trim() && form.firstName.trim() && EMAIL_RE.test(form.email.trim()) && form.arrivalDate && form.arrivalTime;
+    const ok = slug && form.lastName.trim() && form.firstName.trim() && EMAIL_RE.test(form.email.trim()) && form.arrivalDate && form.arrivalTime;
     if (!ok) return toast.error(c.invalid);
     setSending(true);
     try {
       const res = await fetch("/api/checkin", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ ...form, slug: buildingSlug, lang, marketing }),
+        body: JSON.stringify({ ...form, slug, lang, marketing }),
       });
       if (res.status === 429) return toast.error(c.tooMany);
       if (!res.ok) return toast.error(res.status === 400 ? c.invalid : c.error);
@@ -67,8 +69,8 @@ export default function OnlineCheckin() {
 
   return (
     <div className="min-h-screen w-full relative bg-brand-ink">
-      <img src={DEFAULT_BACKGROUND_URL} alt="" className="fixed inset-0 h-full w-full object-cover" />
-      <div className="fixed inset-0 bg-brand-ink/70" />
+      <img src="/checkin-background.webp" alt="" className="fixed inset-0 h-full w-full object-cover object-center" />
+      <div className="fixed inset-0 bg-brand-ink/45" />
 
       <div className="relative z-10 mx-auto w-full max-w-[520px] px-5 py-8">
         <div className="flex items-center justify-between">
@@ -87,7 +89,7 @@ export default function OnlineCheckin() {
           </div>
         </div>
 
-        {name === undefined ? null : name === null ? (
+        {buildings === undefined ? null : buildings.length === 0 ? (
           <div className="mt-16 text-center text-white space-y-2">
             <h1 className="text-2xl font-semibold">{c.unknownTitle}</h1>
             <p className="text-white/80">{c.unknownText}</p>
@@ -101,10 +103,18 @@ export default function OnlineCheckin() {
           <form onSubmit={submit} className="mt-8 space-y-4 rounded-2xl bg-brand-ink/55 p-5 backdrop-blur-md" noValidate>
             <div className="text-white">
               <h1 className="text-2xl font-semibold font-serif uppercase">{c.title}</h1>
-              <p className="text-white/80 text-sm mt-0.5">{name}</p>
               <p className="text-white/80 text-sm">{c.subtitle}</p>
             </div>
 
+            <div>
+              <label className={label} htmlFor="ci-apt">{c.apartment}</label>
+              <select id="ci-apt" className={field} value={slug} onChange={(e) => setSlug(e.target.value)} required>
+                <option value="">{c.apartmentPlaceholder}</option>
+                {buildings.map((b) => (
+                  <option key={b.id} value={b.id}>{b.name}</option>
+                ))}
+              </select>
+            </div>
             <div className="grid grid-cols-2 gap-3">
               <div>
                 <label className={label} htmlFor="ci-last">{c.lastName}</label>

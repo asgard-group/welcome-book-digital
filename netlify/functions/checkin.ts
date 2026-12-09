@@ -1,8 +1,9 @@
 // Check-in en ligne, public (le lien est envoyé au voyageur avant son arrivée, sans session).
 //
-//   GET  /api/checkin?slug=xxx  → { name }   nom public du logement (rien d'autre : ni adresse, ni codes)
+//   GET  /api/checkin            → { buildings: [{ id, name }] }   liste des logements (noms publics seulement)
+//   GET  /api/checkin?slug=xxx  → { name }   nom public d'un logement (rien d'autre : ni adresse, ni codes)
 //   POST /api/checkin           → enregistre le formulaire et envoie le récap à l'équipe
-import { getBuilding } from "./_lib/building-store";
+import { getBuilding, listBuildingSlugs } from "./_lib/building-store";
 import { json } from "./_lib/grants";
 import { saveCheckin, sendRecapEmail, underRateLimit } from "./_lib/checkins";
 import { saveGuestEmail } from "./_lib/guest-emails";
@@ -20,6 +21,15 @@ async function buildingName(slug: string): Promise<string | null> {
   return stat ? stat.name || slug : null;
 }
 
+/** Tous les logements (id + nom public), triés par nom. */
+async function listBuildings(): Promise<{ id: string; name: string }[]> {
+  const slugs = [...new Set([...(await listBuildingSlugs()), ...Object.keys(staticBuildings)])];
+  const rows = await Promise.all(slugs.map(async (id) => ({ id, name: await buildingName(id) })));
+  return rows
+    .filter((r): r is { id: string; name: string } => !!r.name)
+    .sort((a, b) => a.name.localeCompare(b.name, "fr"));
+}
+
 /** Texte nettoyé et borné ; undefined s'il est vide. */
 const text = (v: unknown, max: number): string | undefined => {
   const s = typeof v === "string" ? v.trim().slice(0, max) : "";
@@ -28,7 +38,9 @@ const text = (v: unknown, max: number): string | undefined => {
 
 export default async (req: Request) => {
   if (req.method === "GET") {
-    const name = await buildingName(new URL(req.url).searchParams.get("slug") ?? "");
+    const slug = new URL(req.url).searchParams.get("slug");
+    if (!slug) return json(200, { buildings: await listBuildings() });
+    const name = await buildingName(slug);
     return name ? json(200, { name }) : json(404, { error: "building_not_found" });
   }
   if (req.method !== "POST") return json(405, { error: "method_not_allowed" });

@@ -184,6 +184,8 @@ info:
 onlineCheckin:
   title: "Check-in en ligne"
   subtitle: "Prenez une minute pour préparer votre arrivée."
+  apartment: "Appartement"
+  apartmentPlaceholder: "Choisissez votre appartement"
   lastName: "Nom"
   firstName: "Prénom"
   nationality: "Nationalité (facultatif)"

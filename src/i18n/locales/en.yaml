@@ -183,6 +183,8 @@ info:
 onlineCheckin:
   title: "Online check-in"
   subtitle: "Take a minute to prepare your arrival."
+  apartment: "Apartment"
+  apartmentPlaceholder: "Choose your apartment"
   lastName: "Last name"
   firstName: "First name"
   nationality: "Nationality (optional)"

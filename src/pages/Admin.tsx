@@ -1608,9 +1608,9 @@ function CheckinsScreen({ header, buildings, onBack, onLogout }: { header: React
     toast.success(value ? "Adresse enregistrée." : "Adresse retirée : plus de récap par email.");
   };
 
-  const copyLink = async (id: string) => {
+  const copyLink = async () => {
     try {
-      await navigator.clipboard.writeText(`${window.location.origin}/check-in/${id}`);
+      await navigator.clipboard.writeText(`${window.location.origin}/check-in`);
       toast.success("Lien copié.");
     } catch {
       toast.error("Impossible de copier.");
@@ -1660,18 +1660,11 @@ function CheckinsScreen({ header, buildings, onBack, onLogout }: { header: React
         </div>
 
         <div className={`${card} p-5 space-y-3`}>
-          <p className="text-sm font-semibold text-[#1c2626]">Liens à envoyer aux voyageurs</p>
-          <p className="text-xs text-[#1c2626]/50">Un lien par logement, à coller dans le message d'avant-arrivée. Le voyageur indique lui-même sa date et son heure d'arrivée.</p>
-          <div className="divide-y divide-black/8">
-            {buildings.map((b) => (
-              <div key={b.id} className="flex items-center gap-3 py-2.5">
-                <div className="min-w-0 flex-1">
-                  <p className="text-sm font-medium text-[#1c2626] truncate">{b.name}</p>
-                  <p className="text-xs text-[#1c2626]/40 truncate">{window.location.origin}/check-in/{b.id}</p>
-                </div>
-                <button type="button" onClick={() => copyLink(b.id)} className={btn}><Copy className="h-4 w-4" /> Copier le lien</button>
-              </div>
-            ))}
+          <p className="text-sm font-semibold text-[#1c2626]">Lien à envoyer aux voyageurs</p>
+          <p className="text-xs text-[#1c2626]/50">Un seul lien pour tous les logements, à coller dans le message d'avant-arrivée. Le voyageur choisit son appartement et indique lui-même sa date et son heure d'arrivée.</p>
+          <div className="flex items-center gap-3">
+            <p className="min-w-0 flex-1 text-sm text-[#1c2626]/70 truncate">{window.location.origin}/check-in</p>
+            <button type="button" onClick={copyLink} className={btn}><Copy className="h-4 w-4" /> Copier le lien</button>
           </div>
         </div>
 
