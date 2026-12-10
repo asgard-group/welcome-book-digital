@@ -129,7 +129,8 @@ export async function sendSlackNotification(entry: Checkin, buildingName: string
   const lines = [
     `*Nouveau check-in en ligne* — ${slackEsc(buildingName)}`,
     `Voyageur : ${slackEsc(entry.firstName)} ${slackEsc(entry.lastName)}`,
-    `Arrivée : ${date} à ${entry.arrivalTime}`,
+    `Arrivée : ${date}`,
+    `Heure d'arrivée : ${entry.arrivalTime}`,
     ...(entry.requests ? [`Demandes particulières : ${slackEsc(entry.requests)}`] : []),
   ];
   const controller = new AbortController();
