@@ -8,7 +8,7 @@
 import { isAdminRequest } from "./_lib/admin";
 import { json } from "./_lib/grants";
 import { getBuilding, putBuilding, deleteBuilding, listBuildingSlugs } from "./_lib/building-store";
-import staticBuildings from "./_data/buildings.json";
+import { staticBuildings } from "./_lib/static-buildings";
 
 const DEEPL_API_KEY = process.env.DEEPL_API_KEY;
 const DEEPL_URL = DEEPL_API_KEY?.endsWith(":fx")

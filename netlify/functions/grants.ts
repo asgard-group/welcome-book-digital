@@ -5,7 +5,7 @@
 // Creates a time-boxed access grant and returns the magic link. If a guest
 // email and RESEND_API_KEY are present, it also emails the link. The link is
 // always returned in the response so it can be issued/tested without email.
-import buildings from "./_data/buildings.json";
+import { staticBuildings as buildings } from "./_lib/static-buildings";
 import { generateToken, putGrant, json, type Grant } from "./_lib/grants";
 import { isAdminRequest } from "./_lib/admin";
 

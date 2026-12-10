@@ -1,5 +1,6 @@
 import { NavLink, Outlet, useParams } from "react-router-dom";
-import joroLogo from "@/assets/joro-living-logo.png";
+import { BrandLogo } from "@/components/BrandLogo";
+import { BRAND, defaultWelcomeSubtitle } from "@/lib/brand";
 import { SettingsPopover } from "@/components/SettingsPopover";
 import { useProperty, DEFAULT_BACKGROUND_URL } from "@/property/useProperty";
 import { useLanguage } from "@/i18n/LanguageContext";
@@ -17,7 +18,7 @@ export function DesktopFrame() {
   const { data: property } = useProperty();
   const { t, lang } = useLanguage();
   const tabs = buildMenu(property, buildingSlug, lang, t);
-  const welcomeSubtitle = pageText(property ?? undefined, "welcome", "subtitle", lang, "43 boulevard Haussmann, Paris 9");
+  const welcomeSubtitle = pageText(property ?? undefined, "welcome", "subtitle", lang, defaultWelcomeSubtitle(BRAND, property?.address));
 
   return (
     <div className="lg:grid lg:grid-cols-[minmax(0,33fr)_minmax(0,67fr)] lg:h-app-shell lg:overflow-hidden lg:bg-brand-surface dark:lg:bg-brand-ink">
@@ -31,7 +32,7 @@ export function DesktopFrame() {
 
         <div className="relative z-10 flex items-center justify-between gap-5">
           <div className="flex items-center gap-5">
-            <img src={joroLogo} alt="Jöro Living" className="h-[30px] w-auto object-contain brightness-0 invert" />
+            <BrandLogo height={30} />
             {property?.logoUrl && (
               <img
                 src={property.logoUrl}

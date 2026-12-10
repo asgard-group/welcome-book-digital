@@ -5,9 +5,10 @@
 //   POST /api/checkin           → enregistre le formulaire et envoie le récap à l'équipe
 import { getBuilding, listBuildingSlugs } from "./_lib/building-store";
 import { json } from "./_lib/grants";
+import { IS_MEETING } from "./_lib/brand";
 import { saveCheckin, sendRecapEmail, underRateLimit } from "./_lib/checkins";
 import { saveGuestEmail } from "./_lib/guest-emails";
-import staticBuildings from "./_data/buildings.json";
+import { staticBuildings } from "./_lib/static-buildings";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
@@ -37,6 +38,7 @@ const text = (v: unknown, max: number): string | undefined => {
 };
 
 export default async (req: Request) => {
+  if (IS_MEETING) return json(404, { error: "not_found" }); // pas de check-in de séjour sur le site Meeting
   if (req.method === "GET") {
     const slug = new URL(req.url).searchParams.get("slug");
     if (!slug) return json(200, { buildings: await listBuildings() });

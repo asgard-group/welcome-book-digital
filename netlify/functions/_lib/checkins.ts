@@ -3,6 +3,7 @@
 // Un enregistrement par envoi dans le store Blobs "checkins" (clé `<slug>/<date>-<aléa>`).
 // Les réglages (adresse qui reçoit le récap) sont dans le store "checkin_settings".
 import { getStore } from "@netlify/blobs";
+import { BRAND_NAME } from "./brand";
 import crypto from "node:crypto";
 
 export type Checkin = {
@@ -104,7 +105,7 @@ ${row("Nationalité", entry.nationality)}
 ${row("Autres demandes", entry.requests)}
 ${row("Offres par email", entry.marketing ? "acceptées" : "non")}
 </table>
-<p style="color:#666;font-size:12px">Retrouvez tous les check-ins dans l'admin Jöro Living, page « Check-ins ».</p>`,
+<p style="color:#666;font-size:12px">Retrouvez tous les check-ins dans l'admin ${BRAND_NAME}, page « Check-ins ».</p>`,
       }),
     });
     return res.ok;

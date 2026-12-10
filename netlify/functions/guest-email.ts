@@ -6,7 +6,7 @@
 import { getBuilding } from "./_lib/building-store";
 import { COOKIE_NAME, getCookie, getGrant, putGrant, isGrantValid, json } from "./_lib/grants";
 import { saveGuestEmail } from "./_lib/guest-emails";
-import staticBuildings from "./_data/buildings.json";
+import { staticBuildings } from "./_lib/static-buildings";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 

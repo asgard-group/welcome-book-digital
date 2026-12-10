@@ -7,7 +7,7 @@ import { isAdminRequest } from "./_lib/admin";
 import { getBuilding } from "./_lib/building-store";
 import { json } from "./_lib/grants";
 import { deleteCheckin, getSettings, listCheckins, putSettings } from "./_lib/checkins";
-import staticBuildings from "./_data/buildings.json";
+import { staticBuildings } from "./_lib/static-buildings";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 

@@ -10,6 +10,8 @@ import { DesktopFrame } from "@/components/DesktopFrame";
 import Welcome from "./pages/Welcome";
 import Onboarding from "./pages/Onboarding";
 import Access from "./pages/Access";
+import { IS_MEETING } from "@/lib/brand";
+import Inventory from "./pages/Inventory";
 import OnlineCheckin from "./pages/OnlineCheckin";
 import Admin from "./pages/Admin";
 import Checkin from "./pages/Checkin";
@@ -50,9 +52,9 @@ const App = () => (
               <Route path="/access" element={<Access />} />
 
               {/* Public: check-in en ligne (lien unique envoyé au voyageur avant l'arrivée, sans magic link).
-                  /check-in/<logement> reste valable (logement présélectionné). */}
-              <Route path="/check-in" element={<OnlineCheckin />} />
-              <Route path="/check-in/:buildingSlug" element={<OnlineCheckin />} />
+                  /check-in/<logement> reste valable (logement présélectionné). Living uniquement : pas de check-in sur Meeting. */}
+              {!IS_MEETING && <Route path="/check-in" element={<OnlineCheckin />} />}
+              {!IS_MEETING && <Route path="/check-in/:buildingSlug" element={<OnlineCheckin />} />}
 
               {/* Public: admin login + link issuance, gated by its own server-side password */}
               <Route path="/admin" element={<Admin />} />
@@ -67,6 +69,7 @@ const App = () => (
                   <Route path="home" element={<Welcome />} />
                   <Route path="checkin" element={<Checkin />} />
                   <Route path="checkout" element={<Checkout />} />
+                  {IS_MEETING && <Route path="inventory" element={<Inventory />} />}
                   <Route path="facilities" element={<Facilities />} />
                   <Route path="services" element={<Services />} />
                   <Route path="explore" element={<Explore />} />

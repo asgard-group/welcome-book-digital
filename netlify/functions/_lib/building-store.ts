@@ -97,6 +97,8 @@ export type BuildingData = {
   schedule?: { arrivalLabel?: Bilingual; arrivalTime?: string; departureLabel?: Bilingual; departureTime?: string };
   /** Encarts libres de la page Infos pratiques (icône, titre, texte), saisis dans l'admin. */
   notes?: { icon?: string; title: Bilingual; detail?: Bilingual }[];
+  /** Site Meeting : points de la liste de l'état des lieux (identique à l'entrée et à la sortie), saisis dans l'admin. */
+  inventory?: { items: string[] };
   /** Page Urgences : texte d'information, contacts et email. Absent = contenu par défaut. */
   emergency?: {
     info?: Bilingual;

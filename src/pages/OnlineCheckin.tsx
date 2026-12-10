@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import { toast } from "sonner";
-import logo from "@/assets/joro-living-logo.png";
+import { BrandLogo } from "@/components/BrandLogo";
 import { useLanguage } from "@/i18n/LanguageContext";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -74,7 +74,7 @@ export default function OnlineCheckin() {
 
       <div className="relative z-10 mx-auto w-full max-w-[520px] px-5 py-8">
         <div className="flex items-center justify-between">
-          <img src={logo} alt="Jöro Living" className="h-8 w-auto object-contain brightness-0 invert" />
+          <BrandLogo height={32} />
           <div className="flex gap-1 text-sm">
             {(["fr", "en"] as const).map((l) => (
               <button

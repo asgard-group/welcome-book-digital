@@ -6,6 +6,8 @@ import frFlag from "@/assets/icon/flag-icon-set/4_3/fr.svg";
 import gbFlag from "@/assets/icon/flag-icon-set/4_3/gb.svg";
 
 import logo from "@/assets/joro-living-logo.png";
+import { BrandLogo } from "@/components/BrandLogo";
+import { IS_MEETING } from "@/lib/brand";
 import { useLanguage } from "@/i18n/LanguageContext";
 import { useProperty, useIsPreview, DEFAULT_BACKGROUND_URL } from "@/property/useProperty";
 import { pageText } from "@/property/texts";
@@ -79,11 +81,15 @@ export default function Onboarding() {
                 <span className="text-white/80 font-light text-[2rem] leading-none mb-1">×</span>
               </>
             )}
-            <img
-              src={logo}
-              alt="Jöro Living"
-              className={property?.logoUrl ? "w-[11rem] h-auto object-contain" : "w-[70%] max-w-[340px] h-auto object-contain"}
-            />
+            {IS_MEETING ? (
+              <BrandLogo height={property?.logoUrl ? 44 : 64} />
+            ) : (
+              <img
+                src={logo}
+                alt="Jöro Living"
+                className={property?.logoUrl ? "w-[11rem] h-auto object-contain" : "w-[70%] max-w-[340px] h-auto object-contain"}
+              />
+            )}
             {/* Indicateurs d'étape */}
             <div className="flex gap-[9px] mt-4 items-center">
               {(["language", "welcome"] as Step[]).map((s) => (

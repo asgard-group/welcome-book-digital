@@ -6,16 +6,22 @@ import { cn } from "@/lib/utils";
 import { useProperty, useIsPreview, PreviewContext, clearAdminPreview } from "@/property/useProperty";
 import { hexToHslString } from "@/lib/color";
 import joroLogo from "@/assets/joro-living-logo.png";
+import { BrandLogo } from "@/components/BrandLogo";
+import { IS_MEETING } from "@/lib/brand";
 import { ExternalLink } from "@/components/ExternalLink";
 
 function Screen({ children }: { children: ReactNode }) {
   return (
     <div className="fixed inset-0 z-50 flex flex-col items-center justify-center gap-6 bg-brand-ink px-8 text-center text-white">
-      <img
-        src={joroLogo}
-        alt="Jöro Living"
-        className="w-[150px] h-auto object-contain brightness-0 invert"
-      />
+      {IS_MEETING ? (
+        <BrandLogo height={40} />
+      ) : (
+        <img
+          src={joroLogo}
+          alt="Jöro Living"
+          className="w-[150px] h-auto object-contain brightness-0 invert"
+        />
+      )}
       {children}
     </div>
   );

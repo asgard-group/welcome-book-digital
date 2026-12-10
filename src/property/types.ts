@@ -12,7 +12,7 @@ export type Photo = { url: string; caption?: Bilingual };
 export type TextEntry = { name: Bilingual; detail?: Bilingual; photo?: Photo };
 
 /** Pages du livret dont le titre / sous-titre est personnalisable. */
-export type PageKey = "onboarding" | "welcome" | "checkin" | "facilities" | "checkout" | "services" | "explore" | "info";
+export type PageKey = "onboarding" | "welcome" | "checkin" | "inventory" | "facilities" | "checkout" | "services" | "explore" | "info";
 /** Boutons de la page d'accueil. */
 export type MenuKey = Exclude<PageKey, "onboarding" | "welcome">;
 /** Textes personnalisés (vides = texte par défaut). */
@@ -50,6 +50,8 @@ export type PropertyData = {
   servicesContact?: { name: string; phone: string };
   /** Bandeau de la page Check-in/out : libellés et heures (admin). Absent = valeurs par défaut. */
   schedule?: { arrivalLabel?: Bilingual; arrivalTime?: string; departureLabel?: Bilingual; departureTime?: string };
+  /** Site Meeting : points de la liste de l'état des lieux (admin). */
+  inventory?: { items: string[] };
   /** Encarts libres de la page Infos pratiques (icône, titre, texte), saisis dans l'admin. */
   notes?: { icon?: string; title: Bilingual; detail?: Bilingual }[];
   /** Page Urgences : texte d'information, contacts et email (admin). Absent = contenu par défaut. */

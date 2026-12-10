@@ -6,7 +6,7 @@ import { isAdminRequest } from "./_lib/admin";
 import { getBuilding } from "./_lib/building-store";
 import { json } from "./_lib/grants";
 import { deleteGuestEmail, listGuestEmails } from "./_lib/guest-emails";
-import staticBuildings from "./_data/buildings.json";
+import { staticBuildings } from "./_lib/static-buildings";
 
 export default async (req: Request) => {
   if (!(await isAdminRequest(req))) return json(401, { error: "unauthorized" });

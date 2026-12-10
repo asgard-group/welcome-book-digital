@@ -1,5 +1,6 @@
 import { Link, Navigate, useParams } from "react-router-dom";
-import joroLogo from "@/assets/joro-living-logo.png";
+import { BrandLogo } from "@/components/BrandLogo";
+import { BRAND, defaultWelcomeSubtitle } from "@/lib/brand";
 import { SettingsPopover } from "@/components/SettingsPopover";
 import { useIsDesktop } from "@/hooks/use-is-desktop";
 import { useProperty, DEFAULT_BACKGROUND_URL } from "@/property/useProperty";
@@ -14,7 +15,7 @@ export default function Welcome() {
   const isDesktop = useIsDesktop();
 
   const menu = buildMenu(property, buildingSlug, lang, t);
-  const welcomeSubtitle = pageText(property, "welcome", "subtitle", lang, "43 boulevard Haussmann, Paris 9");
+  const welcomeSubtitle = pageText(property, "welcome", "subtitle", lang, defaultWelcomeSubtitle(BRAND, property?.address));
 
   // Sur desktop l'accueil est porté par le panneau gauche de DesktopFrame : on ouvre la première rubrique.
   if (isDesktop) return <Navigate to={menu[0].to} replace />;
@@ -85,11 +86,7 @@ export default function Welcome() {
 
           {/* Footer logo */}
           <div className="flex items-center justify-center gap-5 pt-6 shrink-0 [@media(max-height:700px)]:pt-3 [@media(max-height:600px)]:pt-2">
-            <img
-              src={joroLogo}
-              alt="Jöro Living"
-              className="h-[30px] w-auto object-contain brightness-0 invert"
-            />
+            <BrandLogo height={30} />
             {property?.logoUrl && (
               <img
                 src={property.logoUrl}
