@@ -113,3 +113,38 @@ ${row("Offres par email", entry.marketing ? "acceptées" : "non")}
     return false;
   }
 }
+
+/** Échappement Slack : « & < > » seulement, ce qui neutralise aussi @channel et les liens écrits par un voyageur. */
+const slackEsc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+/**
+ * Prévient l'équipe dans Slack (webhook entrant, variable SLACK_WEBHOOK_URL). Message volontairement réduit :
+ * nom, logement, arrivée et demandes particulières. Email, téléphone et nationalité restent dans l'admin.
+ * Ne bloque jamais le check-in : renvoie false si rien n'est configuré ou si Slack ne répond pas.
+ */
+export async function sendSlackNotification(entry: Checkin, buildingName: string): Promise<boolean> {
+  const url = process.env.SLACK_WEBHOOK_URL;
+  if (!url) return false;
+  const date = new Date(`${entry.arrivalDate}T12:00:00`).toLocaleDateString("fr-FR", { dateStyle: "full" });
+  const lines = [
+    `*Nouveau check-in en ligne* — ${slackEsc(buildingName)}`,
+    `Voyageur : ${slackEsc(entry.firstName)} ${slackEsc(entry.lastName)}`,
+    `Arrivée : ${date} à ${entry.arrivalTime}`,
+    ...(entry.requests ? [`Demandes particulières : ${slackEsc(entry.requests)}`] : []),
+  ];
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 5000); // Slack lent : on n'attend pas plus de 5 s
+  try {
+    const res = await fetch(url, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ text: lines.join("\n") }),
+      signal: controller.signal,
+    });
+    return res.ok;
+  } catch {
+    return false;
+  } finally {
+    clearTimeout(timer);
+  }
+}

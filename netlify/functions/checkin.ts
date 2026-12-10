@@ -6,7 +6,7 @@
 import { getBuilding, listBuildingSlugs } from "./_lib/building-store";
 import { json } from "./_lib/grants";
 import { IS_MEETING } from "./_lib/brand";
-import { saveCheckin, sendRecapEmail, underRateLimit } from "./_lib/checkins";
+import { saveCheckin, sendRecapEmail, sendSlackNotification, underRateLimit } from "./_lib/checkins";
 import { saveGuestEmail } from "./_lib/guest-emails";
 import { staticBuildings } from "./_lib/static-buildings";
 
@@ -90,6 +90,7 @@ export default async (req: Request) => {
   // L'email rejoint aussi la liste « Emails voyageurs » (avec l'accord pour les offres s'il a été donné).
   await saveGuestEmail({ email, buildingId: slug, lang: entry.lang, marketing: entry.marketing });
 
-  const emailed = await sendRecapEmail({ ...entry, createdAt: Date.now() }, name);
+  const saved = { ...entry, createdAt: Date.now() };
+  const [emailed] = await Promise.all([sendRecapEmail(saved, name), sendSlackNotification(saved, name)]);
   return json(200, { ok: true, emailed });
 };
