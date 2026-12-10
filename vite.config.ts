@@ -1,11 +1,29 @@
-import { defineConfig } from "vite";
+import { defineConfig, loadEnv } from "vite";
 import react from "@vitejs/plugin-react-swc";
 import path from "path";
 import { componentTagger } from "lovable-tagger";
 import { VitePWA } from "vite-plugin-pwa";
 
 // https://vitejs.dev/config/
-export default defineConfig(({ mode }) => ({
+export default defineConfig(({ mode }) => {
+  // Marque du site (VITE_BRAND = "meeting" pour le site Jöro Meeting ; Living par défaut).
+  const isMeeting = (process.env.VITE_BRAND ?? loadEnv(mode, process.cwd(), "VITE_").VITE_BRAND) === "meeting";
+  const brandName = isMeeting ? "Jöro Meeting" : "Jöro Living";
+  const brandDescription = isMeeting
+    ? "Digital welcome booklet for Jöro Meeting event spaces in Paris."
+    : "Digital welcome booklet for Jöro Living apartment in Paris.";
+  // Titre, description et partage : Meeting n'a pas encore d'image de partage ni de domaine (balises retirées).
+  const brandHtml = {
+    name: "brand-html",
+    transformIndexHtml(html: string) {
+      if (!isMeeting) return html;
+      return html
+        .replace(/Jöro Living - Welcome Book/g, "Jöro Meeting - Welcome Book")
+        .replace(/Digital welcome booklet for Jöro Living apartment in Paris\./g, brandDescription)
+        .replace(/\s*<meta (property="og:image"|name="twitter:image") [^>]*>/g, "");
+    },
+  };
+  return {
   server: {
     host: "::",
     port: 8080,
@@ -15,6 +33,7 @@ export default defineConfig(({ mode }) => ({
   },
   plugins: [
     react(),
+    brandHtml,
     mode === "development" && componentTagger(),
     VitePWA({
       registerType: "autoUpdate",
@@ -22,9 +41,9 @@ export default defineConfig(({ mode }) => ({
       devOptions: { enabled: false },
       filename: "sw.js",
       manifest: {
-        name: "Jöro Living",
+        name: brandName,
         short_name: "Jöro",
-        description: "Digital welcome booklet for Jöro Living apartment in Paris.",
+        description: brandDescription,
         theme_color: "#2E3F3E",
         background_color: "#0F172A",
         display: "standalone",
@@ -98,4 +117,5 @@ export default defineConfig(({ mode }) => ({
     },
     dedupe: ["react", "react-dom", "react/jsx-runtime", "react/jsx-dev-runtime", "@tanstack/react-query", "@tanstack/query-core"],
   },
-}));
+};
+});

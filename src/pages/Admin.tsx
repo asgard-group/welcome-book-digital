@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Plus, Eye, Key, LogOut, X, Copy, Check, Trash2, ChevronLeft, ChevronUp, ChevronDown, Mail, Download, RefreshCw, ClipboardCheck } from "lucide-react";
-import joroLogo from "@/assets/joro-living-logo.png";
+import { BrandLogo } from "@/components/BrandLogo";
+import { BRAND, IS_MEETING, defaultWelcomeSubtitle } from "@/lib/brand";
 import { SERVICE_ICON_OPTIONS } from "@/lib/serviceIcons";
 import { DEFAULT_BACKGROUND_URL, setAdminPreview } from "@/property/useProperty";
 import { translations } from "@/i18n/translations";
@@ -60,6 +61,8 @@ type BuildingData = {
   notes?: NoteBlock[];
   servicesContact?: { name: string; phone: string };
   schedule?: { arrivalLabel?: Bilingual; arrivalTime?: string; departureLabel?: Bilingual; departureTime?: string };
+  /** Site Meeting : points de la liste de l'état des lieux. */
+  inventory?: { items: string[] };
   emergency?: { info?: Bilingual; contacts?: EmergencyContact[]; email?: string };
 };
 
@@ -77,7 +80,8 @@ function emptyBuilding(): BuildingData {
     wifi: { network: "", password: "" },
     access: [],
     extraInfo: [],
-    stay: [
+    // Horaires d'arrivée/départ d'un séjour : propres à Living (la rubrique Check-in/out n'existe pas sur Meeting).
+    stay: IS_MEETING ? [] : [
       { kind: "arrivee", name: { fr: "Arrivée", en: "Arrival" }, detail: { fr: "Arrivée à partir de 15h.", en: "Check-in from 3pm." } },
       { kind: "depart", name: { fr: "Départ", en: "Departure" }, detail: { fr: "Check-out avant 11h00.", en: "Check-out before 11am." } },
     ],
@@ -412,6 +416,32 @@ function TabAcces({ data, onChange }: { data: BuildingData; onChange: (d: Buildi
 }
 
 /* ─── Tab: Check-in / Check-out ─────────────────────────────────────────── */
+/** Site Meeting : liste de l'état des lieux, un point par ligne (la même à l'entrée et à la sortie). */
+function TabInventaire({ data, onChange }: { data: BuildingData; onChange: (d: BuildingData) => void }) {
+  const [text, setText] = useState((data.inventory?.items ?? []).join("\n"));
+  const set = (value: string) => {
+    setText(value);
+    onChange({ ...data, inventory: { items: value.split("\n").map((l) => l.trim()).filter(Boolean) } });
+  };
+  return (
+    <div className="space-y-3">
+      <p className="text-sm text-[#1c2626]/50">
+        Écrivez un point à vérifier par ligne : le client les coche à son arrivée (entrée) et à son départ (sortie). La même liste sert aux deux. Il peut aussi ajouter des photos et un commentaire.
+        Les états des lieux envoyés se consultent depuis l'accueil de l'admin, bouton « États des lieux ».
+      </p>
+      <Field label="Points à vérifier (un par ligne)">
+        <textarea
+          className={`${inputCls} min-h-[260px] resize-y font-mono`}
+          value={text}
+          onChange={(e) => set(e.target.value)}
+          placeholder={"Clé et badges d'entrée\n9 badges\n2 micros\nMénage de l'espace fait"}
+        />
+      </Field>
+      <p className="text-xs text-[#1c2626]/40">Modifier la liste ne change pas les états des lieux déjà envoyés : chacun garde la liste qui était en place.</p>
+    </div>
+  );
+}
+
 function TabCheckin({ data, onChange }: { data: BuildingData; onChange: (d: BuildingData) => void }) {
   const stays = data.stay;
   const update = (i: number, block: StayBlock) => {
@@ -695,13 +725,14 @@ function TabExplorer({ data, onChange }: { data: BuildingData; onChange: (d: Bui
 const fr = translations.fr;
 const TEXT_PAGES: { key: string; label: string; title: string; subtitle: string }[] = [
   { key: "onboarding", label: "Première connexion (écran de bienvenue)", title: fr.onboarding.title, subtitle: fr.onboarding.subtitle },
-  { key: "welcome", label: "Page d'accueil", title: fr.welcome.title, subtitle: "43 boulevard Haussmann, Paris 9" },
-  { key: "checkin", label: "Infos pratiques", title: fr.checkin.title, subtitle: fr.checkin.subtitle },
-  { key: "facilities", label: "Guide du logement", title: fr.facilities.title, subtitle: fr.facilities.subtitle },
+  { key: "welcome", label: "Page d'accueil", title: fr.welcome.title, subtitle: defaultWelcomeSubtitle(BRAND) },
+  { key: "checkin", label: fr.checkin.title, title: fr.checkin.title, subtitle: fr.checkin.subtitle },
+  { key: "facilities", label: fr.facilities.title, title: fr.facilities.title, subtitle: fr.facilities.subtitle },
   { key: "checkout", label: "Check-in/out", title: fr.checkout.title, subtitle: fr.checkout.subtitle },
+  { key: "inventory", label: fr.inventory.title, title: fr.inventory.title, subtitle: fr.inventory.subtitle },
   { key: "services", label: "Services", title: fr.services.title, subtitle: fr.services.subtitle },
-  { key: "explore", label: "Explorer", title: fr.explore.title, subtitle: fr.explore.subtitle },
-  { key: "info", label: "Urgences", title: fr.info.securityTitle, subtitle: fr.info.subtitle },
+  { key: "explore", label: fr.explore.title, title: fr.explore.title, subtitle: fr.explore.subtitle },
+  { key: "info", label: fr.info.securityTitle, title: fr.info.securityTitle, subtitle: fr.info.subtitle },
 ];
 
 function TabTextes({ data, onChange }: { data: BuildingData; onChange: (d: BuildingData) => void }) {
@@ -1029,15 +1060,19 @@ const TABS = [
   { id: "infos", label: "Infos de base" },
   { id: "acces", label: "Accès" },
   { id: "checkin", label: "Check-in/out" },
+  { id: "inventaire", label: "État des lieux" },
   { id: "faq", label: "FAQ" },
   { id: "services", label: "Services" },
   { id: "explorer", label: "Explorer" },
   { id: "guide", label: "Guide" },
-  { id: "urgences", label: "Urgences" },
+  { id: "urgences", label: IS_MEETING ? "Contacts" : "Urgences" },
   { id: "textes", label: "Textes" },
 ] as const;
 
 type TabId = typeof TABS[number]["id"];
+
+/** Onglets affichés : le site Meeting a un état des lieux au lieu du Check-in/out. */
+const VISIBLE_TABS = TABS.filter((t) => (IS_MEETING ? t.id !== "checkin" : t.id !== "inventaire"));
 
 function BuildingForm({
   initial,
@@ -1100,7 +1135,7 @@ function BuildingForm({
 
         {/* Tab nav */}
         <div className="mx-auto max-w-5xl mt-3 flex gap-1 overflow-x-auto pb-px">
-          {TABS.map(({ id, label }) => (
+          {VISIBLE_TABS.map(({ id, label }) => (
             <button
               key={id}
               type="button"
@@ -1118,6 +1153,7 @@ function BuildingForm({
         {tab === "infos" && <TabInfos data={data} onChange={setData} originalId={originalId} />}
         {tab === "acces" && <TabAcces data={data} onChange={setData} />}
         {tab === "checkin" && <TabCheckin data={data} onChange={setData} />}
+        {tab === "inventaire" && <TabInventaire data={data} onChange={setData} />}
         {tab === "faq" && <TabFaq data={data} onChange={setData} />}
         {tab === "services" && <TabServices data={data} onChange={setData} />}
         {tab === "explorer" && <TabExplorer data={data} onChange={setData} />}
@@ -1736,11 +1772,128 @@ function CheckinsScreen({ header, buildings, onBack, onLogout }: { header: React
   );
 }
 
+type InventoryRow = {
+  key: string; buildingId: string; buildingName: string; kind: "entree" | "sortie"; name: string; eventDate: string;
+  checks: { label: string; ok: boolean }[]; comment?: string; photoCount: number; createdAt: number;
+};
+
+/** États des lieux envoyés par les clients (site Meeting), en lecture seule : on peut seulement en supprimer un. */
+function InventoriesScreen({ header, onBack, onLogout }: { header: React.ReactNode; onBack: () => void; onLogout: () => void }) {
+  const [rows, setRows] = useState<InventoryRow[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  const load = async () => {
+    setLoading(true);
+    try {
+      const res = await fetch("/api/inventories", { credentials: "include" });
+      if (res.status === 401) { onLogout(); return; }
+      if (!res.ok) throw new Error("load_failed");
+      setRows((await res.json()).inventories ?? []);
+    } catch {
+      toast.error("Impossible de charger les états des lieux.");
+    } finally {
+      setLoading(false);
+    }
+  };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(() => { load(); }, []);
+
+  const remove = async (row: InventoryRow) => {
+    if (!confirm(`Supprimer définitivement l'état des lieux de ${row.name} (${row.kind === "entree" ? "entrée" : "sortie"}) et ses photos ?`)) return;
+    const res = await fetch(`/api/inventories?key=${encodeURIComponent(row.key)}`, { method: "DELETE", credentials: "include" });
+    if (res.status === 401) { onLogout(); return; }
+    if (!res.ok) { toast.error("Erreur lors de la suppression."); return; }
+    setRows((prev) => prev.filter((r) => r.key !== row.key));
+    toast.success("État des lieux supprimé.");
+  };
+
+  const dateFr = (d: string) => new Date(`${d}T12:00:00`).toLocaleDateString("fr-FR", { dateStyle: "medium" });
+  const photoUrl = (key: string, i: number) => `/api/inventories?key=${encodeURIComponent(key)}&photo=${i}`;
+
+  return (
+    <div className={`min-h-screen w-full ${cream}`}>
+      {header}
+      <main className="mx-auto max-w-5xl px-6 py-10 space-y-6">
+        <button onClick={onBack} className="flex items-center gap-1 text-sm text-[#1c2626]/60 hover:text-[#1c2626] transition">
+          <ChevronLeft className="h-4 w-4" /> Retour
+        </button>
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <h1 className="text-2xl font-semibold text-[#1c2626]">États des lieux</h1>
+            <p className="text-sm text-[#1c2626]/50 mt-0.5">Remplis par les clients à leur entrée et à leur sortie, du plus récent au plus ancien. Lecture seule.</p>
+          </div>
+          <button className="flex items-center gap-2 rounded-xl border border-black/15 bg-white px-3.5 py-2 text-sm text-[#1c2626] hover:bg-black/4 transition disabled:opacity-40" onClick={load} disabled={loading}>
+            <RefreshCw className="h-4 w-4" /> Actualiser
+          </button>
+        </div>
+
+        {loading ? (
+          <div className="space-y-2">{[1, 2].map((i) => <div key={i} className={`${card} h-24 animate-pulse`} />)}</div>
+        ) : rows.length === 0 ? (
+          <div className={`${card} px-6 py-10 text-center`}>
+            <p className="text-sm text-[#1c2626]/50">Aucun état des lieux pour le moment.</p>
+          </div>
+        ) : (
+          <div className="space-y-3">
+            {rows.map((r) => {
+              const missing = r.checks.filter((c) => !c.ok);
+              return (
+                <div key={r.key} className={`${card} p-5 space-y-3`}>
+                  <div className="flex items-start gap-3">
+                    <div className="min-w-0 flex-1 space-y-0.5">
+                      <p className="flex flex-wrap items-center gap-2 text-sm font-medium text-[#1c2626]">
+                        <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${r.kind === "entree" ? "bg-sky-50 text-sky-700" : "bg-amber-50 text-amber-700"}`}>
+                          {r.kind === "entree" ? "Entrée" : "Sortie"}
+                        </span>
+                        <span>{r.name}</span>
+                        <span className="font-normal text-[#1c2626]/60">· {dateFr(r.eventDate)} · {r.buildingName}</span>
+                      </p>
+                      <p className="text-xs text-[#1c2626]/40">
+                        Envoyé le {new Date(r.createdAt).toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short" })}
+                        {r.checks.length > 0 && ` · ${r.checks.length - missing.length} / ${r.checks.length} points cochés`}
+                      </p>
+                    </div>
+                    <RemoveButton onClick={() => remove(r)} />
+                  </div>
+
+                  {r.checks.length > 0 && (
+                    <ul className="grid gap-x-6 gap-y-1 sm:grid-cols-2 text-sm">
+                      {r.checks.map((c, i) => (
+                        <li key={i} className={`flex items-start gap-2 ${c.ok ? "text-[#1c2626]/80" : "text-red-700"}`}>
+                          <span aria-hidden="true">{c.ok ? "✓" : "✗"}</span>
+                          <span>{c.label}{!c.ok && <span className="sr-only"> (non coché)</span>}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+
+                  {r.comment && <p className="text-sm text-[#1c2626]/70 whitespace-pre-line">« {r.comment} »</p>}
+
+                  {r.photoCount > 0 && (
+                    <div className="flex flex-wrap gap-2 pt-1">
+                      {Array.from({ length: r.photoCount }, (_, i) => (
+                        <a key={i} href={photoUrl(r.key, i)} target="_blank" rel="noreferrer" className="block h-24 w-24 overflow-hidden rounded-lg border border-black/10">
+                          <img src={photoUrl(r.key, i)} alt={`Photo ${i + 1}`} loading="lazy" className="h-full w-full object-cover" />
+                        </a>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </main>
+    </div>
+  );
+}
+
 /* ─── Dashboard ──────────────────────────────────────────────────────────── */
 type DashboardView =
   | { screen: "dashboard" }
   | { screen: "emails" }
   | { screen: "checkins" }
+  | { screen: "inventories" }
   | { screen: "new" }
   | { screen: "edit"; slug: string };
 
@@ -1897,7 +2050,7 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
   const header = (
     <header className="border-b border-black/8 bg-white px-6 py-4">
       <div className="mx-auto max-w-5xl flex items-center justify-between">
-        <img src={joroLogo} alt="Jöro Living" className="h-6 w-auto object-contain brightness-0 opacity-80" />
+        <BrandLogo height={24} tone="dark" />
         <div className="flex items-center gap-4">
           <span className="text-sm text-[#1c2626]/50">Espace admin</span>
           <button onClick={handleLogout} className="flex items-center gap-1.5 text-sm text-[#1c2626]/60 hover:text-[#1c2626] transition">
@@ -1910,6 +2063,10 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
 
   if (view.screen === "checkins") {
     return <CheckinsScreen header={header} buildings={buildings} onBack={() => setView({ screen: "dashboard" })} onLogout={onLogout} />;
+  }
+
+  if (view.screen === "inventories") {
+    return <InventoriesScreen header={header} onBack={() => setView({ screen: "dashboard" })} onLogout={onLogout} />;
   }
 
   if (view.screen === "emails") {
@@ -1951,12 +2108,22 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
               <h1 className="text-2xl font-semibold text-[#1c2626]">Welcome books</h1>
             </div>
             <div className="flex items-center gap-2">
-              <button
-                className="flex items-center gap-2 rounded-xl border border-black/15 bg-white px-4 py-2.5 text-sm font-medium text-[#1c2626] hover:bg-black/4 transition"
-                onClick={() => setView({ screen: "checkins" })}
-              >
-                <ClipboardCheck className="h-4 w-4" /> Check-ins
-              </button>
+              {!IS_MEETING && (
+                <button
+                  className="flex items-center gap-2 rounded-xl border border-black/15 bg-white px-4 py-2.5 text-sm font-medium text-[#1c2626] hover:bg-black/4 transition"
+                  onClick={() => setView({ screen: "checkins" })}
+                >
+                  <ClipboardCheck className="h-4 w-4" /> Check-ins
+                </button>
+              )}
+              {IS_MEETING && (
+                <button
+                  className="flex items-center gap-2 rounded-xl border border-black/15 bg-white px-4 py-2.5 text-sm font-medium text-[#1c2626] hover:bg-black/4 transition"
+                  onClick={() => setView({ screen: "inventories" })}
+                >
+                  <ClipboardCheck className="h-4 w-4" /> États des lieux
+                </button>
+              )}
               <button
                 className="flex items-center gap-2 rounded-xl border border-black/15 bg-white px-4 py-2.5 text-sm font-medium text-[#1c2626] hover:bg-black/4 transition"
                 onClick={() => setView({ screen: "emails" })}
@@ -2094,7 +2261,7 @@ function LoginForm({ onSuccess }: { onSuccess: () => void }) {
   return (
     <div className={`min-h-screen w-full flex flex-col items-center justify-center ${cream} px-4`}>
       <div className="mb-8">
-        <img src={joroLogo} alt="Jöro Living" className="h-7 w-auto object-contain brightness-0 opacity-80" />
+        <BrandLogo height={28} tone="dark" />
       </div>
       <form onSubmit={handleSubmit} className={`w-full max-w-sm ${card} p-7 space-y-5`}>
         <div className="space-y-1">

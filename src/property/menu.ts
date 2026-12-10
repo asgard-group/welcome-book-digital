@@ -1,13 +1,14 @@
-import { KeyRound, Home as HomeIcon, Info as InfoIcon, Compass, PenSquare, ConciergeBell } from "lucide-react";
+import { KeyRound, Home as HomeIcon, Info as InfoIcon, Compass, PenSquare, ConciergeBell, ClipboardCheck } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import type { Lang, Translation } from "@/i18n/translations";
 import type { MenuKey, PropertyData } from "./types";
 import { menuText } from "./texts";
+import { BRAND, menuKeysFor } from "@/lib/brand";
 
 export type MenuItem = { label: string; desc?: string; icon: LucideIcon; to: string };
 
 /** Ordre par défaut des rubriques. */
-export const MENU_KEYS: MenuKey[] = ["checkin", "checkout", "facilities", "services", "explore", "info"];
+export const MENU_KEYS: MenuKey[] = menuKeysFor(BRAND);
 
 /** Ordre des rubriques choisi dans l'admin, complété par les rubriques manquantes dans l'ordre par défaut. */
 export function orderedMenuKeys(order?: string[]): MenuKey[] {
@@ -18,6 +19,7 @@ export function orderedMenuKeys(order?: string[]): MenuKey[] {
 const ICONS: Record<MenuKey, LucideIcon> = {
   checkin: KeyRound,
   checkout: PenSquare,
+  inventory: ClipboardCheck,
   facilities: HomeIcon,
   services: ConciergeBell,
   explore: Compass,

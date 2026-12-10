@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { Link, useParams } from "react-router-dom";
 import { ChevronLeft } from "lucide-react";
-import joroLogo from "@/assets/joro-living-logo.png";
+import { BrandLogo } from "@/components/BrandLogo";
 import { useProperty, DEFAULT_BACKGROUND_URL } from "@/property/useProperty";
 import { useLanguage } from "@/i18n/LanguageContext";
 
@@ -59,7 +59,7 @@ export function PageShell({
           {children}
 
           <div className="flex items-center justify-center gap-5 pt-8 lg:hidden">
-            <img src={joroLogo} alt="Jöro Living" className="h-[30px] w-auto object-contain brightness-0 invert" />
+            <BrandLogo height={30} />
             {property?.logoUrl && (
               <img
                 src={property.logoUrl}

@@ -4,7 +4,7 @@
 import { isAdminRequest } from "./_lib/admin";
 import { listAllGrants, revokeGrantByKey, json } from "./_lib/grants";
 import { getBuilding } from "./_lib/building-store";
-import staticBuildings from "./_data/buildings.json";
+import { staticBuildings } from "./_lib/static-buildings";
 
 type StaticBuilding = { id: string; name?: string };
 
