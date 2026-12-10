@@ -23,7 +23,7 @@ describe("sendSlackNotification", () => {
     const text = JSON.parse(f.mock.calls[0][1].body).text as string;
     expect(text).toContain("Jeanne Dupont");
     expect(text).toContain("Halévy");
-    expect(text).toContain("15:30");
+    expect(text).toContain("Arrivée : jeudi 4 mars 2027\nHeure d'arrivée : 15:30");
     expect(text).toContain("Lit bébé &lt;!channel&gt; &amp; plus");
     expect(text).not.toContain("jeanne@example.com");
     expect(text).not.toContain("0600000000");
