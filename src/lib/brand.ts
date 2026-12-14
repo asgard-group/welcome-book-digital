@@ -10,10 +10,10 @@ export const BRAND: Brand = import.meta.env.VITE_BRAND === "meeting" ? "meeting"
 export const IS_MEETING = BRAND === "meeting";
 export const BRAND_NAME = IS_MEETING ? "Jöro Meeting" : "Jöro Living";
 
-/** Rubriques du livret selon la marque (Meeting : pas de Check-in/out, mais un état des lieux). */
+/** Rubriques du livret selon la marque (Meeting : pas de Check-in/out ni d'Explorer, mais un état des lieux). */
 export function menuKeysFor(brand: Brand): MenuKey[] {
   return brand === "meeting"
-    ? ["checkin", "inventory", "facilities", "services", "info", "explore"]
+    ? ["checkin", "inventory", "facilities", "services", "info"]
     : ["checkin", "checkout", "facilities", "services", "explore", "info"];
 }
 

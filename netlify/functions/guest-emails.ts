@@ -2,6 +2,7 @@
 //
 //   GET    /api/guest-emails          → liste, du plus récent au plus ancien
 //   DELETE /api/guest-emails?key=xxx  → supprime un email
+import { IS_MEETING } from "./_lib/brand";
 import { isAdminRequest } from "./_lib/admin";
 import { getBuilding } from "./_lib/building-store";
 import { json } from "./_lib/grants";
@@ -9,6 +10,7 @@ import { deleteGuestEmail, listGuestEmails } from "./_lib/guest-emails";
 import { staticBuildings } from "./_lib/static-buildings";
 
 export default async (req: Request) => {
+  if (IS_MEETING) return json(404, { error: "not_found" });
   if (!(await isAdminRequest(req))) return json(401, { error: "unauthorized" });
 
   if (req.method === "DELETE") {

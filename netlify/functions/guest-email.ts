@@ -3,6 +3,7 @@
 // Enregistre l'email laissé par un voyageur sur l'écran de première connexion du logement
 // `slug`. Public, comme /api/building : le livret s'ouvre par son URL ou son QR code, sans
 // session. Les emails sont consultés dans l'admin (/api/guest-emails).
+import { IS_MEETING } from "./_lib/brand";
 import { getBuilding } from "./_lib/building-store";
 import { COOKIE_NAME, getCookie, getGrant, putGrant, isGrantValid, json } from "./_lib/grants";
 import { saveGuestEmail } from "./_lib/guest-emails";
@@ -11,6 +12,7 @@ import { staticBuildings } from "./_lib/static-buildings";
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export default async (req: Request) => {
+  if (IS_MEETING) return json(404, { error: "not_found" }); // pas d'email de voyageur à récupérer sur Meeting
   if (req.method !== "POST") return json(405, { error: "method_not_allowed" });
 
   let body: { email?: unknown; slug?: unknown; lang?: unknown; marketing?: unknown } = {};

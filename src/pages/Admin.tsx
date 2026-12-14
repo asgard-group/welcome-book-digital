@@ -212,6 +212,7 @@ function SectionSep() {
 }
 
 /* ─── ImageUpload ────────────────────────────────────────────────────────── */
+const BIG_IMAGE_BYTES = 3 * 1024 * 1024;
 function ImageUpload({ label, slug, field, value, fallbackSrc, onChange }: {
   label: string; slug: string; field: string; value?: string; fallbackSrc?: string; onChange: (url: string) => void;
 }) {
@@ -222,12 +223,32 @@ function ImageUpload({ label, slug, field, value, fallbackSrc, onChange }: {
     if (!slug) return;
     setUploading(true);
     try {
+      // Les grosses photos (téléphone, appareil photo) dépassent la limite d'envoi du serveur (environ 6 Mo) :
+      // on les réduit d'abord. Les petits fichiers (logos PNG transparents) partent tels quels.
+      let upload: File = file;
+      if (file.size > BIG_IMAGE_BYTES) {
+        try {
+          upload = new File([await shrinkPhoto(file)], "photo.jpg", { type: "image/jpeg" });
+        } catch {
+          toast.error("Cette image n'a pas pu être lue (format non pris en charge ?). Essayez un JPEG ou un PNG.");
+          return;
+        }
+      }
       const fd = new FormData();
-      fd.append("file", file);
+      fd.append("file", upload);
       fd.append("slug", slug);
       fd.append("field", field);
       const res = await fetch("/api/upload-image", { method: "POST", credentials: "include", body: fd });
-      if (!res.ok) { toast.error("Erreur lors de l'upload."); return; }
+      if (!res.ok) {
+        const code = (await res.json().catch(() => ({}))).error;
+        toast.error(
+          res.status === 401 ? "Session expirée : reconnectez-vous."
+          : code === "invalid_file_type" ? "Format non pris en charge : choisissez un JPEG, PNG, WebP ou GIF."
+          : res.status === 413 || code === "file_too_large" ? "Image trop lourde."
+          : "Erreur lors de l'upload.",
+        );
+        return;
+      }
       const body = await res.json();
       onChange(body.url);
     } finally {
@@ -746,10 +767,10 @@ function TabTextes({ data, onChange }: { data: BuildingData; onChange: (d: Build
       texts: { ...texts, menu, pages: { ...texts.pages, [key]: { ...texts.pages?.[key], ...patch } } },
     });
   };
-  // Les cartes suivent l'ordre des boutons de la page d'accueil ; l'écran de première connexion et la page d'accueil restent en tête.
+  // Les cartes suivent l'ordre des boutons de la page d'accueil ; l'écran de première connexion (Living seulement) et la page d'accueil restent en tête.
   const order = orderedMenuKeys(texts.menuOrder);
   const pages = [
-    TEXT_PAGES.find((p) => p.key === "onboarding")!,
+    ...(IS_MEETING ? [] : [TEXT_PAGES.find((p) => p.key === "onboarding")!]),
     TEXT_PAGES.find((p) => p.key === "welcome")!,
     ...order.map((k) => TEXT_PAGES.find((p) => p.key === k)!),
   ];
@@ -1071,8 +1092,8 @@ const TABS = [
 
 type TabId = typeof TABS[number]["id"];
 
-/** Onglets affichés : le site Meeting a un état des lieux au lieu du Check-in/out. */
-const VISIBLE_TABS = TABS.filter((t) => (IS_MEETING ? t.id !== "checkin" : t.id !== "inventaire"));
+/** Onglets affichés : le site Meeting a un état des lieux au lieu du Check-in/out, et pas d'Explorer. */
+const VISIBLE_TABS = TABS.filter((t) => (IS_MEETING ? t.id !== "checkin" && t.id !== "explorer" : t.id !== "inventaire"));
 
 function BuildingForm({
   initial,
@@ -2124,12 +2145,14 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
                   <ClipboardCheck className="h-4 w-4" /> États des lieux
                 </button>
               )}
-              <button
-                className="flex items-center gap-2 rounded-xl border border-black/15 bg-white px-4 py-2.5 text-sm font-medium text-[#1c2626] hover:bg-black/4 transition"
-                onClick={() => setView({ screen: "emails" })}
-              >
-                <Mail className="h-4 w-4" /> Emails voyageurs
-              </button>
+              {!IS_MEETING && (
+                <button
+                  className="flex items-center gap-2 rounded-xl border border-black/15 bg-white px-4 py-2.5 text-sm font-medium text-[#1c2626] hover:bg-black/4 transition"
+                  onClick={() => setView({ screen: "emails" })}
+                >
+                  <Mail className="h-4 w-4" /> Emails voyageurs
+                </button>
+              )}
               <button
                 className="flex items-center gap-2 rounded-xl bg-[#1c2626] px-4 py-2.5 text-sm font-medium text-white hover:bg-[#1c2626]/85 transition"
                 onClick={() => setView({ screen: "new" })}

@@ -28,6 +28,8 @@ const OnboardingGate = () => {
   const { buildingSlug } = useParams<{ buildingSlug: string }>();
   // En prévisualisation admin, l'écran de première connexion reste toujours consultable.
   const isPreview = useIsPreview();
+  // Meeting : pas d'écran de première connexion (aucun email de voyageur à récupérer), on ouvre directement l'accueil.
+  if (IS_MEETING) return <Navigate to={`/${buildingSlug}/home`} replace />;
   let seen = false;
   try {
     seen = typeof window !== "undefined" && localStorage.getItem(`joro_onboarded_${buildingSlug}`) === "1";
@@ -72,7 +74,7 @@ const App = () => (
                   {IS_MEETING && <Route path="inventory" element={<Inventory />} />}
                   <Route path="facilities" element={<Facilities />} />
                   <Route path="services" element={<Services />} />
-                  <Route path="explore" element={<Explore />} />
+                  {!IS_MEETING && <Route path="explore" element={<Explore />} />}
                   <Route path="info" element={<InfoPage />} />
                 </Route>
               </Route>
