@@ -1,4 +1,7 @@
-import { Wifi, MapPin, KeyRound, Copy, ChevronDown, HelpCircle, AlertCircle } from "lucide-react";
+import { Wifi, MapPin, KeyRound, Copy, ChevronDown, HelpCircle, AlertCircle, Building2, X, DoorOpen } from "lucide-react";
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
+import { IS_MEETING } from "@/lib/brand";
+import { FACILITY_ICONS } from "@/lib/facilityIcons";
 import { SERVICE_ICONS } from "@/lib/serviceIcons";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -113,6 +116,41 @@ export default function Checkin() {
   const { data: property } = useProperty();
   const { t, lang } = useLanguage();
 
+  // Meeting : le règlement intérieur (section « rules » du guide) s'affiche ici, sous l'accès.
+  const rulesSections = IS_MEETING ? (property?.facilities?.sections ?? []).filter((s) => s.kind === "rules") : [];
+  // Meeting : blocs d'étapes numérotées (sortie / fermeture de l'espace), entre l'accès et le règlement.
+  const stepsSections = IS_MEETING ? (property?.facilities?.sections ?? []).filter((s) => s.kind === "steps") : [];
+  const accordionItemCls = "rounded-xl px-4 backdrop-blur-md bg-brand-surface/80 dark:bg-brand-ink/80";
+
+  const accessSteps = (
+    <div className="space-y-4">
+      {(property?.access ?? []).map((step, i) => (
+        <div key={`${i}-${step.name.fr}`} className="space-y-4">
+          {i > 0 && <div className={`${IS_MEETING ? "" : "-mx-4 "}border-t border-brand-ink/15 dark:border-white/15`} />}
+          <Step step={i + 1} title={step.name[lang]}>
+            {step.detail?.[lang] && (
+              <p className="text-brand-ink/70 dark:text-white/80 text-sm mt-0.5">
+                {step.code && step.codeFirst ? (
+                  <><span className="font-semibold text-brand-ink dark:text-white">{step.code}</span> {step.detail[lang]}</>
+                ) : (
+                  <>
+                    {step.detail[lang]}
+                    {step.code && (
+                      <> : <span className="font-semibold text-brand-ink dark:text-white">{step.code}</span></>
+                    )}
+                  </>
+                )}
+              </p>
+            )}
+            {!step.detail?.[lang] && step.code && (
+              <p className="mt-0.5 font-semibold text-brand-ink dark:text-white text-sm">{step.code}</p>
+            )}
+          </Step>
+        </div>
+      ))}
+    </div>
+  );
+
   return (
     <PageShell
       title={pageText(property, "checkin", "title", lang, t.checkin.title)}
@@ -188,42 +226,87 @@ export default function Checkin() {
           </div>
         </Widget>
 
-        {/* Access steps (door codes, floor, keys...), from this apartment's Notion "Accès" table */}
-        {property?.access && property.access.length > 0 && (
-          <Widget>
-            <div className="flex items-center gap-3 mb-4">
-              <KeyRound className="h-5 w-5 text-foreground" strokeWidth={2} />
-              <h2 className="text-[16px] font-semibold text-foreground">{t.checkin.accessTitle}</h2>
-            </div>
-            <div className="space-y-4">
-              {property.access.map((step, i) => (
-                <div key={`${i}-${step.name.fr}`} className="space-y-4">
-                  {i > 0 && <div className="-mx-4 border-t border-brand-ink/15 dark:border-white/15" />}
-                  <Step step={i + 1} title={step.name[lang]}>
-                    {step.detail?.[lang] && (
-                      <p className="text-brand-ink/70 dark:text-white/80 text-sm mt-0.5">
-                        {step.code && step.codeFirst ? (
-                          <><span className="font-semibold text-brand-ink dark:text-white">{step.code}</span> {step.detail[lang]}</>
-                        ) : (
-                          <>
-                            {step.detail[lang]}
-                            {step.code && (
-                              <> : <span className="font-semibold text-brand-ink dark:text-white">{step.code}</span></>
+        {/* Access steps (door codes, floor, keys...), from this apartment's Notion "Accès" table.
+            Meeting : liste déroulante (comme le règlement intérieur), suivie du règlement intérieur. */}
+        {IS_MEETING ? (
+          <Accordion type="multiple" defaultValue={["access", ...stepsSections.map((r) => r.id), ...rulesSections.map((r) => r.id)]} className="space-y-3">
+            {property?.access && property.access.length > 0 && (
+              <AccordionItem value="access" className={accordionItemCls}>
+                <AccordionTrigger className="hover:no-underline py-4">
+                  <div className="flex items-center gap-3">
+                    <KeyRound className="h-5 w-5 text-brand-ink dark:text-white" strokeWidth={2} />
+                    <span className="font-semibold text-brand-ink dark:text-white">{property?.accessTitle?.[lang] || property?.accessTitle?.fr || t.checkin.accessTitle}</span>
+                  </div>
+                </AccordionTrigger>
+                <AccordionContent className="pb-4">
+                  <div className="pt-1">{accessSteps}</div>
+                </AccordionContent>
+              </AccordionItem>
+            )}
+            {stepsSections.map((section) => {
+              const Icon = FACILITY_ICONS[section.icon ?? ""] ?? DoorOpen;
+              return (
+                <AccordionItem key={section.id} value={section.id} className={accordionItemCls}>
+                  <AccordionTrigger className="hover:no-underline py-4">
+                    <div className="flex items-center gap-3">
+                      <Icon className="h-5 w-5 text-brand-ink dark:text-white" strokeWidth={2} />
+                      <span className="font-semibold text-brand-ink dark:text-white">{section.title[lang]}</span>
+                    </div>
+                  </AccordionTrigger>
+                  <AccordionContent className="pb-4">
+                    <div className="pt-1 space-y-4">
+                      {section.items.map((item, i) => (
+                        <div key={i} className="space-y-4">
+                          {i > 0 && <div className="border-t border-brand-ink/15 dark:border-white/15" />}
+                          <Step step={i + 1} title={item.name[lang]}>
+                            <StepDetail text={item.detail?.[lang]} />
+                          </Step>
+                        </div>
+                      ))}
+                    </div>
+                  </AccordionContent>
+                </AccordionItem>
+              );
+            })}
+            {rulesSections.map((section) => {
+              const Icon = FACILITY_ICONS[section.icon ?? ""] ?? Building2;
+              return (
+                <AccordionItem key={section.id} value={section.id} className={accordionItemCls}>
+                  <AccordionTrigger className="hover:no-underline py-4">
+                    <div className="flex items-center gap-3">
+                      <Icon className="h-5 w-5 text-brand-ink dark:text-white" strokeWidth={2} />
+                      <span className="font-semibold text-brand-ink dark:text-white">{section.title[lang]}</span>
+                    </div>
+                  </AccordionTrigger>
+                  <AccordionContent className="pb-4">
+                    <div className="pt-1 space-y-3">
+                      {section.items.map((item, i) => (
+                        <div key={i} className="flex items-start gap-3">
+                          <X className="h-4 w-4 text-red-500 shrink-0 mt-0.5" strokeWidth={2.5} />
+                          <div className="min-w-0 flex-1">
+                            <p className="text-sm font-medium text-brand-ink dark:text-white">{item.name[lang]}</p>
+                            {item.detail?.[lang] && (
+                              <p className="text-sm text-brand-ink/60 dark:text-white/60 mt-0.5 whitespace-pre-line">{item.detail[lang]}</p>
                             )}
-                          </>
-                        )}
-                      </p>
-                    )}
-                    {!step.detail?.[lang] && step.code && (
-                      <p className="mt-0.5 font-semibold text-brand-ink dark:text-white text-sm">
-                        {step.code}
-                      </p>
-                    )}
-                  </Step>
-                </div>
-              ))}
-            </div>
-          </Widget>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </AccordionContent>
+                </AccordionItem>
+              );
+            })}
+          </Accordion>
+        ) : (
+          property?.access && property.access.length > 0 && (
+            <Widget>
+              <div className="flex items-center gap-3 mb-4">
+                <KeyRound className="h-5 w-5 text-foreground" strokeWidth={2} />
+                <h2 className="text-[16px] font-semibold text-foreground">{t.checkin.accessTitle}</h2>
+              </div>
+              {accessSteps}
+            </Widget>
+          )
         )}
 
         {/* Encarts libres (icône, titre, texte) ajoutés dans l'onglet « Infos de base » de l'admin */}

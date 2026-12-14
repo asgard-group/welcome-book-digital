@@ -204,7 +204,8 @@ async function translateBuilding(raw: Record<string, unknown>, dict: Map<string,
     ? { ...rawEmergency, info: rawEmergency.info?.fr?.trim() ? await translateBilingual(rawEmergency.info) : undefined }
     : undefined;
 
-  return { ...data, access, extraInfo, stay, services, addresses, facilities, texts, notes, schedule, emergency };
+  const accessTitle = await tr(data.accessTitle);
+  return { ...data, ...(accessTitle ? { accessTitle } : {}), access, extraInfo, stay, services, addresses, facilities, texts, notes, schedule, emergency };
 }
 
 type StaticBuilding = { id: string; name: string };

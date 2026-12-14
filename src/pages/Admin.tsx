@@ -29,7 +29,7 @@ type NoteBlock = { icon?: string; title: Bilingual; detail?: Bilingual };
 type Photo = { url: string; caption?: Bilingual };
 type FaqItem = { name: Bilingual; detail?: Bilingual; photo?: Photo };
 type FacilityItem = { name: Bilingual; detail?: Bilingual; videoUrl?: string; videoFile?: string; notice?: Bilingual; photo?: Photo };
-type FacilitySection = { id: string; title: Bilingual; kind: "video" | "rules"; icon?: string; items: FacilityItem[] };
+type FacilitySection = { id: string; title: Bilingual; kind: "video" | "rules" | "steps"; icon?: string; items: FacilityItem[] };
 
 type BuildingData = {
   id: string;
@@ -41,6 +41,8 @@ type BuildingData = {
   backgroundUrl?: string;
   logoUrl?: string;
   access: AccessStep[];
+  /** Site Meeting : titre du bloc d'accès. */
+  accessTitle?: Bilingual;
   extraInfo: FaqItem[];
   stay: StayBlock[];
   services: { included: ServiceItem[]; quote: ServiceItem[] };
@@ -403,6 +405,53 @@ function TabInfos({ data, onChange, originalId }: { data: BuildingData; onChange
 }
 
 /* ─── Tab: Accès ─────────────────────────────────────────────────────────── */
+/** Site Meeting : blocs affichés sous l'accès dans « Informations pratiques ».
+ *  Ce sont des sections du guide (même stockage qu'avant) : « steps » = sortie / fermeture, « rules » = règlement intérieur. */
+function InfoSectionEditor({ data, onChange, kind, heading, defaultTitle, itemLabel, emptyLabel }: {
+  data: BuildingData; onChange: (d: BuildingData) => void; kind: "rules" | "steps";
+  heading: string; defaultTitle: string; itemLabel: string; emptyLabel: string;
+}) {
+  const sections = data.facilities?.sections ?? [];
+  const idx = sections.flatMap((sec, i) => (sec.kind === kind ? [i] : []));
+  const updateSections = (next: FacilitySection[]) => onChange({ ...data, facilities: { sections: next } });
+  const updateSection = (i: number, sec: FacilitySection) => { const next = [...sections]; next[i] = sec; updateSections(next); };
+  const addSection = () =>
+    updateSections([...sections, { id: `${kind}-${Date.now()}`, title: { fr: defaultTitle, en: "" }, kind, icon: kind === "rules" ? "bouclier" : "porte", items: [] }]);
+
+  return (
+    <div className="space-y-3 pt-4">
+      {idx.length === 0 && (
+        <>
+          <p className="text-sm text-[#1c2626]/50">{emptyLabel}</p>
+          <AddButton label={`Ajouter ${heading}`} onClick={addSection} />
+        </>
+      )}
+      {idx.map((si) => {
+        const section = sections[si];
+        const updateItem = (ii: number, item: FacilityItem) => { const items = [...section.items]; items[ii] = item; updateSection(si, { ...section, items }); };
+        return (
+          <div key={section.id} className={`${card} p-4 space-y-3`}>
+            <BilingualInput label={`Titre : ${heading}`} value={section.title} onChange={(v) => updateSection(si, { ...section, title: v })} />
+            <p className="text-xs font-medium text-[#1c2626]/50 uppercase tracking-wide pt-2">{kind === "steps" ? "Étapes" : "Règles"}</p>
+            {section.items.map((item, ii) => (
+              <ItemCard
+                key={ii}
+                onRemove={() => updateSection(si, { ...section, items: section.items.filter((_, j) => j !== ii) })}
+                {...moveProps(ii, section.items.length, (i, d) => updateSection(si, { ...section, items: moveIn(section.items, i, d) }))}
+              >
+                {kind === "steps" && <div className="text-xs font-semibold text-[#1c2626]/40 uppercase tracking-widest mb-2">Étape {ii + 1}</div>}
+                <BilingualInput label={itemLabel} value={item.name} onChange={(v) => updateItem(ii, { ...item, name: v })} />
+                <BilingualInput label="Précision (optionnel)" value={item.detail ?? { fr: "", en: "" }} onChange={(v) => updateItem(ii, { ...item, detail: v.fr || v.en ? v : undefined })} multiline />
+              </ItemCard>
+            ))}
+            <AddButton label={kind === "steps" ? "Ajouter une étape" : "Ajouter une règle"} onClick={() => updateSection(si, { ...section, items: [...section.items, { name: { fr: "", en: "" } }] })} />
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
 function TabAcces({ data, onChange }: { data: BuildingData; onChange: (d: BuildingData) => void }) {
   const steps = data.access;
   const update = (i: number, step: AccessStep) => {
@@ -413,8 +462,19 @@ function TabAcces({ data, onChange }: { data: BuildingData; onChange: (d: Buildi
   const move = (i: number, dir: -1 | 1) => onChange({ ...data, access: moveIn(steps, i, dir) });
 
   return (
-    <div className="space-y-3">
-      <p className="text-sm text-[#1c2626]/50 mb-4">Étapes pour accéder à l'appartement (codes, ascenseur, porte…)</p>
+    <div className={IS_MEETING ? `${card} p-4 space-y-3` : "space-y-3"}>
+      {IS_MEETING ? (
+        <>
+          <BilingualInput
+            label="Titre : l'accès / ouverture de l'espace"
+            value={data.accessTitle ?? { fr: "Accès / ouverture de l'espace", en: "" }}
+            onChange={(v) => onChange({ ...data, accessTitle: v })}
+          />
+          <p className="text-xs font-medium text-[#1c2626]/50 uppercase tracking-wide pt-2">Étapes</p>
+        </>
+      ) : (
+        <p className="text-sm text-[#1c2626]/50 mb-4">Étapes pour accéder à l'appartement (codes, ascenseur, porte…)</p>
+      )}
       {steps.map((step, i) => (
         <ItemCard key={i} onRemove={() => remove(i)} {...moveProps(i, steps.length, move)}>
           <div className="text-xs font-semibold text-[#1c2626]/40 uppercase tracking-widest mb-2">Étape {i + 1}</div>
@@ -447,7 +507,7 @@ function TabInventaire({ data, onChange }: { data: BuildingData; onChange: (d: B
   return (
     <div className="space-y-3">
       <p className="text-sm text-[#1c2626]/50">
-        Écrivez un point à vérifier par ligne : le client les coche à son arrivée (entrée) et à son départ (sortie). La même liste sert aux deux. Il peut aussi ajouter des photos et un commentaire.
+        Écrivez un point à vérifier par ligne : la même liste sert à l'état des lieux d'entrée (à l'arrivée) et à celui de sortie (au départ). Le client peut aussi ajouter des photos et un commentaire.
         Les états des lieux envoyés se consultent depuis l'accueil de l'admin, bouton « États des lieux ».
       </p>
       <Field label="Points à vérifier (un par ligne)">
@@ -1027,10 +1087,15 @@ function TabGuide({ data, onChange }: { data: BuildingData; onChange: (d: Buildi
 
   return (
     <div className="space-y-4">
-      {sections.map((section, si) => (
+      {IS_MEETING && (
+        <p className="text-sm text-[#1c2626]/50">La sortie de l'espace et le règlement intérieur se modifient dans l'onglet « Informations pratiques ».</p>
+      )}
+      {sections.map((section, si) => IS_MEETING && (section.kind === "rules" || section.kind === "steps") ? null : (
         <div key={section.id} className={`${card} p-4 space-y-4`}>
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-[#1c2626]/40 uppercase tracking-widest">Section {si + 1}</span>
+            <span className="text-xs font-semibold text-[#1c2626]/40 uppercase tracking-widest">
+              Section {sections.slice(0, si + 1).filter((x) => !(IS_MEETING && (x.kind === "rules" || x.kind === "steps"))).length}
+            </span>
             <div className="flex items-center gap-0.5">
               <MoveButtons {...moveProps(si, sections.length, moveSection)} />
               <button type="button" onClick={() => removeSection(si)} className="flex h-7 w-7 items-center justify-center rounded-lg text-[#1c2626]/30 hover:text-red-500 hover:bg-red-50 transition">
@@ -1041,9 +1106,9 @@ function TabGuide({ data, onChange }: { data: BuildingData; onChange: (d: Buildi
           <BilingualInput label="Titre de la section" value={section.title} onChange={(v) => updateSection(si, { ...section, title: v })} />
           <div className="grid grid-cols-2 gap-3">
             <Field label="Type">
-              <select className={inputCls} value={section.kind} onChange={(e) => updateSection(si, { ...section, kind: e.target.value as "video" | "rules" })}>
+              <select className={inputCls} value={section.kind} onChange={(e) => updateSection(si, { ...section, kind: e.target.value as "video" | "rules" | "steps" })}>
                 <option value="video">Standard (vidéos)</option>
-                <option value="rules">Règlement intérieur</option>
+                {!IS_MEETING && <option value="rules">Règlement intérieur</option>}
               </select>
             </Field>
             <Field label="Icône">
@@ -1079,7 +1144,7 @@ function TabGuide({ data, onChange }: { data: BuildingData; onChange: (d: Buildi
 /* ─── Building Form ──────────────────────────────────────────────────────── */
 const TABS = [
   { id: "infos", label: "Infos de base" },
-  { id: "acces", label: "Accès" },
+  { id: "acces", label: IS_MEETING ? "Informations pratiques" : "Accès" },
   { id: "checkin", label: "Check-in/out" },
   { id: "inventaire", label: "État des lieux" },
   { id: "faq", label: "FAQ" },
@@ -1172,7 +1237,25 @@ function BuildingForm({
       {/* Content */}
       <main className="mx-auto max-w-5xl px-6 py-8">
         {tab === "infos" && <TabInfos data={data} onChange={setData} originalId={originalId} />}
-        {tab === "acces" && <TabAcces data={data} onChange={setData} />}
+        {tab === "acces" && (
+          <>
+            <TabAcces data={data} onChange={setData} />
+            {IS_MEETING && (
+              <>
+                <InfoSectionEditor
+                  data={data} onChange={setData} kind="steps"
+                  heading="la sortie / fermeture de l'espace" defaultTitle="Sortie / Fermeture de l'espace" itemLabel="Étape"
+                  emptyLabel="Sortie / fermeture de l'espace : aucune étape pour le moment."
+                />
+                <InfoSectionEditor
+                  data={data} onChange={setData} kind="rules"
+                  heading="le règlement intérieur" defaultTitle="Règlement intérieur" itemLabel="Règle"
+                  emptyLabel="Règlement intérieur : aucune règle pour le moment."
+                />
+              </>
+            )}
+          </>
+        )}
         {tab === "checkin" && <TabCheckin data={data} onChange={setData} />}
         {tab === "inventaire" && <TabInventaire data={data} onChange={setData} />}
         {tab === "faq" && <TabFaq data={data} onChange={setData} />}

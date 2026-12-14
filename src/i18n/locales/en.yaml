@@ -56,6 +56,10 @@ welcome:
     inventory: "Inventory"
 
 inventory:
+  entryTitle: "Check-in inventory"
+  exitTitle: "Check-out inventory"
+  submitEntry: "Send the check-in inventory"
+  submitExit: "Send the check-out inventory"
   title: "Inventory"
   subtitle: "To fill in when you arrive and when you leave"
   entry: "Check-in"

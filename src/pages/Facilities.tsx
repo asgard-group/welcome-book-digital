@@ -16,6 +16,7 @@ import { pageText } from "@/property/texts";
 import { ExternalLink as ExternalLinkConfirm } from "@/components/ExternalLink";
 import { useProperty } from "@/property/useProperty";
 import { PageShell } from "@/components/PageShell";
+import { IS_MEETING } from "@/lib/brand";
 
 type FacilityItem = NonNullable<PropertyData["facilities"]>["sections"][number]["items"][number];
 
@@ -26,7 +27,8 @@ export default function Facilities() {
   const [openNotice, setOpenNotice] = useState<FacilityItem | null>(null);
   const noticeOf = (item: FacilityItem) => (item.notice?.[lang] || item.notice?.fr || "").trim();
 
-  const sections = (property?.facilities?.sections ?? []).map((section) => ({
+  // Meeting : le règlement intérieur et la sortie de l'espace s'affichent dans « Informations pratiques ».
+  const sections = (property?.facilities?.sections ?? []).filter((s) => !IS_MEETING || (s.kind !== "rules" && s.kind !== "steps")).map((section) => ({
     ...section,
     icon: FACILITY_ICONS[section.icon ?? ""] ?? (section.kind === "video" ? Tv : Building2),
   }));
