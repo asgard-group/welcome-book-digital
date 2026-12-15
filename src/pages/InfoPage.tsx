@@ -4,6 +4,7 @@ import { pageText } from "@/property/texts";
 import { useProperty } from "@/property/useProperty";
 import { DEFAULT_EMERGENCY_INFO } from "@/property/emergency";
 import { PageShell } from "@/components/PageShell";
+import { IS_MEETING } from "@/lib/brand";
 import { ContactWidget } from "@/components/ContactWidget";
 import { ExternalLink } from "@/components/ExternalLink";
 
@@ -18,7 +19,10 @@ export default function InfoPage() {
   ];
 
   const customInfo = property?.emergency?.info;
-  const infoText = (customInfo?.fr?.trim() ? customInfo : DEFAULT_EMERGENCY_INFO)[lang] || customInfo?.fr;
+  // Meeting : pas de texte par défaut, le bloc n'apparaît que si un texte est saisi dans l'admin.
+  const infoText = IS_MEETING
+    ? (customInfo?.[lang] || customInfo?.fr || "").trim()
+    : (customInfo?.fr?.trim() ? customInfo : DEFAULT_EMERGENCY_INFO)[lang] || customInfo?.fr;
 
   return (
     <PageShell
@@ -71,6 +75,7 @@ export default function InfoPage() {
         </div>
 
         {/* Intro contacts */}
+        {infoText && (
         <div className="rounded-xl p-4 backdrop-blur-md bg-brand-surface/80 dark:bg-brand-ink/80 text-brand-ink dark:text-white">
           <div className="flex items-center gap-3 mb-3">
             <AlertCircle className="h-5 w-5 text-brand-ink dark:text-white shrink-0" strokeWidth={2} />
@@ -78,6 +83,7 @@ export default function InfoPage() {
           </div>
           <p className="text-sm text-brand-ink/70 dark:text-white/70 whitespace-pre-line">{infoText}</p>
         </div>
+        )}
 
         {/* Contact Jöro */}
         <ContactWidget />
