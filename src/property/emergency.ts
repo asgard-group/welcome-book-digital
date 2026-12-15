@@ -1,7 +1,7 @@
 import type { Bilingual } from "./types";
 
 /** Contact affiché sur la page Urgences. Le premier de la liste est mis en avant. */
-export type EmergencyContact = { name: string; role?: string; phone: string };
+export type EmergencyContact = { name: string; role?: string; roleEn?: string; phone: string };
 
 /** Contenu par défaut de la page Urgences, utilisé tant que l'admin n'a rien personnalisé. */
 export const DEFAULT_EMERGENCY_CONTACTS: EmergencyContact[] = [

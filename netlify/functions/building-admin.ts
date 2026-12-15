@@ -200,7 +200,7 @@ async function translateBuilding(raw: Record<string, unknown>, dict: Map<string,
     : undefined;
 
   // Page Urgences : seul le texte d'information est traduit (noms, rôles et numéros restent tels quels).
-  const rawEmergency = data.emergency as { info?: Bilingual; providers?: { title?: Bilingual; detail?: Bilingual } } | undefined;
+  const rawEmergency = data.emergency as { info?: Bilingual; contacts?: { name: string; role?: string; roleEn?: string; phone: string }[]; providers?: { title?: Bilingual; detail?: Bilingual } } | undefined;
   const rawProviders = rawEmergency?.providers;
   const providers = rawProviders?.detail?.fr?.trim()
     ? {
@@ -209,11 +209,24 @@ async function translateBuilding(raw: Record<string, unknown>, dict: Map<string,
       }
     : undefined;
   const emergency = rawEmergency
-    ? { ...rawEmergency, info: rawEmergency.info?.fr?.trim() ? await translateBilingual(rawEmergency.info) : undefined, providers }
+    ? { ...rawEmergency, contacts: rawEmergency.contacts?.map((c) => {
+        const role = c.role?.trim();
+        const roleEn = role ? dict.get(role) : undefined;
+        return { ...c, roleEn: roleEn && roleEn !== role ? roleEn : undefined };
+      }), info: rawEmergency.info?.fr?.trim() ? await translateBilingual(rawEmergency.info) : undefined, providers }
+    : undefined;
+
+  // Liste de l'état des lieux (Meeting) : points saisis en français, `itemsEn` en reste aligné position par position.
+  const rawInventory = data.inventory as { items?: string[] } | undefined;
+  const inventory = rawInventory
+    ? {
+        items: rawInventory.items ?? [],
+        itemsEn: (rawInventory.items ?? []).map((s) => dict.get(s) ?? s),
+      }
     : undefined;
 
   const accessTitle = await tr(data.accessTitle);
-  return { ...data, ...(accessTitle ? { accessTitle } : {}), access, extraInfo, stay, services, addresses, facilities, texts, notes, schedule, emergency };
+  return { ...data, ...(accessTitle ? { accessTitle } : {}), access, extraInfo, stay, services, addresses, facilities, texts, notes, schedule, emergency, ...(inventory ? { inventory } : {}) };
 }
 
 type StaticBuilding = { id: string; name: string };
@@ -282,9 +295,19 @@ export default async (req: Request) => {
         .map((p) => ({ fr: p.type!.trim(), en: p.typeEn ?? "" }));
     const stored = await getBuilding(body.id);
     const original = (staticBuildings as Record<string, unknown>)[body.id];
+    // Idem pour les points de l'état des lieux.
+    const inventoryItems = (building: unknown) =>
+      ((building as { inventory?: { items?: string[] } } | null)?.inventory?.items ?? []).filter((s) => typeof s === "string" && s.trim());
+    const inventoryPairs = (building: unknown) =>
+      inventoryItems(building).map((fr, i) => ({ fr, en: (building as { inventory?: { itemsEn?: string[] } }).inventory?.itemsEn?.[i] ?? "" }));
+    // Et les rôles des contacts.
+    const contactRoles = (building: unknown) =>
+      ((building as { emergency?: { contacts?: { role?: string; roleEn?: string }[] } } | null)?.emergency?.contacts ?? [])
+        .filter((c) => typeof c?.role === "string" && c.role.trim())
+        .map((c) => ({ fr: c.role!.trim(), en: c.roleEn ?? "" }));
     const { dict, failed } = await buildDictionary(
-      [body, placeTypes(body).map((t) => ({ fr: t.fr, en: "" }))],
-      [stored, placeTypes(stored), original],
+      [body, placeTypes(body).map((t) => ({ fr: t.fr, en: "" })), inventoryItems(body).map((fr) => ({ fr, en: "" })), contactRoles(body).map((r) => ({ fr: r.fr, en: "" }))],
+      [stored, placeTypes(stored), inventoryPairs(stored), contactRoles(stored), original],
     );
     const translated = await translateBuilding(body, dict);
     await putBuilding(translated as Parameters<typeof putBuilding>[0]);

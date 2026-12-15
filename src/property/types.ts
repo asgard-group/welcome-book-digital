@@ -51,13 +51,13 @@ export type PropertyData = {
   /** Bandeau de la page Check-in/out : libellés et heures (admin). Absent = valeurs par défaut. */
   schedule?: { arrivalLabel?: Bilingual; arrivalTime?: string; departureLabel?: Bilingual; departureTime?: string };
   /** Site Meeting : points de la liste de l'état des lieux (admin). */
-  inventory?: { items: string[] };
+  inventory?: { items: string[]; itemsEn?: string[] };
   /** Encarts libres de la page Infos pratiques (icône, titre, texte), saisis dans l'admin. */
   notes?: { icon?: string; title: Bilingual; detail?: Bilingual }[];
   /** Page Urgences : texte d'information, contacts et email (admin). Absent = contenu par défaut. */
   emergency?: {
     info?: Bilingual;
-    contacts?: { name: string; role?: string; phone: string }[];
+    contacts?: { name: string; role?: string; roleEn?: string; phone: string }[];
     email?: string;
     /** Site Meeting : bloc libre (titre + texte, sans icône) sous les contacts, pour les prestataires. */
     providers?: { title?: Bilingual; detail?: Bilingual };

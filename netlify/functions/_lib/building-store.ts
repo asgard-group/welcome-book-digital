@@ -102,11 +102,11 @@ export type BuildingData = {
   /** Site Meeting : titre du bloc d'accès de « Informations pratiques » (absent = « Accès / ouverture de l'espace »). */
   accessTitle?: Bilingual;
   /** Site Meeting : points de la liste de l'état des lieux (identique à l'entrée et à la sortie), saisis dans l'admin. */
-  inventory?: { items: string[] };
+  inventory?: { items: string[]; itemsEn?: string[] };
   /** Page Urgences : texte d'information, contacts et email. Absent = contenu par défaut. */
   emergency?: {
     info?: Bilingual;
-    contacts?: { name: string; role?: string; phone: string }[];
+    contacts?: { name: string; role?: string; roleEn?: string; phone: string }[];
     email?: string;
     providers?: { title?: Bilingual; detail?: Bilingual };
   };

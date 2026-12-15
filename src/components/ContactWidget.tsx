@@ -22,11 +22,13 @@ const actionClass =
   "flex items-center justify-center gap-2 rounded-[8px] py-3 text-sm font-medium text-brand-ink dark:text-white bg-white/70 dark:bg-white/10";
 
 export function ContactCard({ member, t }: { member: EmergencyContact; t: Translation }) {
+  const { lang } = useLanguage();
   const phone = member.phone.replace(/[^\d+]/g, "");
+  const role = (lang === "en" && member.roleEn?.trim()) || member.role;
   return (
     <div className="rounded-xl p-4 backdrop-blur-md bg-brand-surface/80 dark:bg-brand-ink/80 text-brand-ink dark:text-white">
       <p className="font-semibold text-brand-ink dark:text-white text-base">{member.name}</p>
-      {member.role && <p className="text-sm text-brand-ink/70 dark:text-white/70">{member.role}</p>}
+      {role && <p className="text-sm text-brand-ink/70 dark:text-white/70">{role}</p>}
       <div className="grid grid-cols-2 gap-3 mt-3">
         <ExternalLink href={`tel:${phone}`} className={actionClass}>
           <Phone className="h-5 w-5" strokeWidth={1.75} />
