@@ -1,12 +1,15 @@
 import { useContext, useEffect, useState, type ReactNode } from "react";
 import { translations, type Lang } from "./translations";
 import { LanguageContext } from "./context";
+import { IS_MEETING } from "@/lib/brand";
 
 export function LanguageProvider({ children }: { children: ReactNode }) {
   const [lang, setLangState] = useState<Lang>(() => {
     if (typeof window === "undefined") return "en";
     const saved = localStorage.getItem("lang") as Lang | null;
     if (saved === "fr" || saved === "en") return saved;
+    // Living : anglais d'office (clientèle surtout étrangère). Meeting : langue du navigateur.
+    if (!IS_MEETING) return "en";
     return navigator.language?.toLowerCase().startsWith("fr") ? "fr" : "en";
   });
 
