@@ -1258,7 +1258,7 @@ function BuildingForm({
       <header className="border-b border-ds-line bg-white px-6 pt-5 pb-0 sticky top-0 z-30">
         <div className="mx-auto max-w-5xl flex items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <button onClick={onCancel} className="flex h-10 w-10 items-center justify-center rounded-full bg-ds-seg hover:bg-ds-muted hover:text-white transition">
+            <button onClick={onCancel} className="flex h-10 w-10 items-center justify-center rounded-full bg-ds-seg hover:bg-ds-hover hover:text-white transition">
               <ChevronLeft className="h-4 w-4 text-ds-ink" />
             </button>
             <div>
@@ -1273,12 +1273,12 @@ function BuildingForm({
                 target="_blank"
                 rel="noreferrer"
                 onClick={() => setAdminPreview(data.id, data)}
-                className="flex items-center gap-1.5 rounded-full bg-ds-seg px-4 py-2 text-sm font-semibold text-ds-ink hover:bg-ds-muted hover:text-white transition"
+                className="flex items-center gap-1.5 rounded-full bg-ds-seg px-4 py-2 text-sm font-semibold text-ds-ink hover:bg-ds-hover hover:text-white transition"
               >
                 <Eye className="h-3.5 w-3.5" /> Prévisualiser
               </a>
             )}
-            <button onClick={handleSave} disabled={saving} className="flex items-center gap-2 rounded-full bg-ds-accent px-5 py-2 text-sm font-semibold text-white hover:brightness-110 disabled:opacity-40 transition">
+            <button onClick={handleSave} disabled={saving} className="flex items-center gap-2 rounded-full bg-ds-accent px-5 py-2 text-sm font-semibold text-white hover:bg-ds-ink disabled:opacity-40 transition">
               {saving ? "Enregistrement…" : "Enregistrer"}
             </button>
           </div>
@@ -1607,7 +1607,7 @@ function AccessModal({
             <label className="text-sm font-medium text-ds-ink">Email du voyageur <span className="text-ds-ink/40">(optionnel)</span></label>
             <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="voyageur@exemple.com" className="w-full rounded-none border border-ds-line bg-ds-seg px-4 py-2.5 text-sm text-ds-ink placeholder:text-ds-ink/30 focus:outline-none focus:ring-2 focus:ring-ds-ink/20" />
           </div>
-          <button type="submit" disabled={loading} className="w-full rounded-full bg-ds-accent py-2.5 text-sm font-medium text-white transition hover:brightness-110 disabled:opacity-40">
+          <button type="submit" disabled={loading} className="w-full rounded-full bg-ds-accent py-2.5 text-sm font-medium text-white transition hover:bg-ds-ink disabled:opacity-40">
             {loading ? "Création…" : "Générer le lien"}
           </button>
         </form>
@@ -1617,7 +1617,7 @@ function AccessModal({
             <p className="text-xs font-medium text-ds-ink/50 uppercase tracking-wide">Lien d'accès</p>
             <div className="flex gap-2 items-center">
               <input readOnly value={link} onFocus={(e) => e.currentTarget.select()} className="flex-1 min-w-0 rounded-full bg-white border border-ds-line px-3 py-2 text-xs text-ds-ink focus:outline-none" />
-              <button onClick={handleCopy} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-ds-accent text-white hover:brightness-110 transition">
+              <button onClick={handleCopy} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-ds-accent text-white hover:bg-ds-ink transition">
                 {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
               </button>
             </div>
@@ -1711,12 +1711,12 @@ function GuestEmailsScreen({ header, onBack, onLogout }: { header: React.ReactNo
     toast.success("Email supprimé.");
   };
 
-  const btn = "flex items-center gap-2 rounded-full bg-ds-seg px-4 py-2 text-sm font-semibold text-ds-ink hover:bg-ds-muted hover:text-white transition disabled:opacity-40";
+  const btn = "flex items-center gap-2 rounded-full bg-ds-seg px-4 py-2 text-sm font-semibold text-ds-ink hover:bg-ds-hover hover:text-white transition disabled:opacity-40";
   return (
     <div className={`min-h-screen w-full ${cream}`}>
       {header}
       <main className="mx-auto max-w-5xl px-6 py-10 space-y-6">
-        <button onClick={onBack} aria-label="Retour" title="Retour" className="flex h-10 w-10 items-center justify-center rounded-full bg-ds-seg text-ds-ink transition hover:bg-ds-muted hover:text-white">
+        <button onClick={onBack} aria-label="Retour" title="Retour" className="flex h-10 w-10 items-center justify-center rounded-full bg-ds-seg text-ds-ink transition hover:bg-ds-hover hover:text-white">
           <ChevronLeft className="h-4 w-4" />
         </button>
         <div>
@@ -1871,12 +1871,12 @@ function CheckinsScreen({ header, buildings, onBack, onLogout }: { header: React
     toast.success("Check-in supprimé.");
   };
 
-  const btn = "flex items-center gap-2 rounded-full bg-ds-seg px-4 py-2 text-sm font-semibold text-ds-ink hover:bg-ds-muted hover:text-white transition disabled:opacity-40";
+  const btn = "flex items-center gap-2 rounded-full bg-ds-seg px-4 py-2 text-sm font-semibold text-ds-ink hover:bg-ds-hover hover:text-white transition disabled:opacity-40";
   return (
     <div className={`min-h-screen w-full ${cream}`}>
       {header}
       <main className="mx-auto max-w-5xl px-6 py-10 space-y-6">
-        <button onClick={onBack} aria-label="Retour" title="Retour" className="flex h-10 w-10 items-center justify-center rounded-full bg-ds-seg text-ds-ink transition hover:bg-ds-muted hover:text-white">
+        <button onClick={onBack} aria-label="Retour" title="Retour" className="flex h-10 w-10 items-center justify-center rounded-full bg-ds-seg text-ds-ink transition hover:bg-ds-hover hover:text-white">
           <ChevronLeft className="h-4 w-4" />
         </button>
         <div>
@@ -2003,7 +2003,7 @@ function InventoriesScreen({ header, onBack, onLogout }: { header: React.ReactNo
     <div className={`min-h-screen w-full ${cream}`}>
       {header}
       <main className="mx-auto max-w-5xl px-6 py-10 space-y-6">
-        <button onClick={onBack} aria-label="Retour" title="Retour" className="flex h-10 w-10 items-center justify-center rounded-full bg-ds-seg text-ds-ink transition hover:bg-ds-muted hover:text-white">
+        <button onClick={onBack} aria-label="Retour" title="Retour" className="flex h-10 w-10 items-center justify-center rounded-full bg-ds-seg text-ds-ink transition hover:bg-ds-hover hover:text-white">
           <ChevronLeft className="h-4 w-4" />
         </button>
         <div className="flex flex-wrap items-end justify-between gap-3">
@@ -2011,7 +2011,7 @@ function InventoriesScreen({ header, onBack, onLogout }: { header: React.ReactNo
             <h1 className="text-4xl font-bold leading-tight tracking-tight text-ds-ink md:text-5xl">États des lieux</h1>
             <p className="text-sm text-ds-ink/50 mt-0.5">Remplis par les clients à leur entrée et à leur sortie, du plus récent au plus ancien. Lecture seule.</p>
           </div>
-          <button className="flex items-center gap-2 rounded-full bg-ds-seg px-4 py-2 text-sm font-semibold text-ds-ink hover:bg-ds-muted hover:text-white transition disabled:opacity-40" onClick={load} disabled={loading}>
+          <button className="flex items-center gap-2 rounded-full bg-ds-seg px-4 py-2 text-sm font-semibold text-ds-ink hover:bg-ds-hover hover:text-white transition disabled:opacity-40" onClick={load} disabled={loading}>
             <RefreshCw className="h-4 w-4" /> Actualiser
           </button>
         </div>
@@ -2317,7 +2317,7 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
             <div className="flex items-center gap-2">
               {!IS_MEETING && (
                 <button
-                  className="flex items-center gap-2 rounded-full bg-ds-seg px-5 py-2.5 text-sm font-semibold text-ds-ink hover:bg-ds-muted hover:text-white transition"
+                  className="flex items-center gap-2 rounded-full bg-ds-seg px-5 py-2.5 text-sm font-semibold text-ds-ink hover:bg-ds-hover hover:text-white transition"
                   onClick={() => setView({ screen: "checkins" })}
                 >
                   <ClipboardCheck className="h-4 w-4" /> Check-ins
@@ -2325,7 +2325,7 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
               )}
               {IS_MEETING && (
                 <button
-                  className="flex items-center gap-2 rounded-full bg-ds-seg px-5 py-2.5 text-sm font-semibold text-ds-ink hover:bg-ds-muted hover:text-white transition"
+                  className="flex items-center gap-2 rounded-full bg-ds-seg px-5 py-2.5 text-sm font-semibold text-ds-ink hover:bg-ds-hover hover:text-white transition"
                   onClick={() => setView({ screen: "inventories" })}
                 >
                   <ClipboardCheck className="h-4 w-4" /> États des lieux
@@ -2333,14 +2333,14 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
               )}
               {!IS_MEETING && (
                 <button
-                  className="flex items-center gap-2 rounded-full bg-ds-seg px-5 py-2.5 text-sm font-semibold text-ds-ink hover:bg-ds-muted hover:text-white transition"
+                  className="flex items-center gap-2 rounded-full bg-ds-seg px-5 py-2.5 text-sm font-semibold text-ds-ink hover:bg-ds-hover hover:text-white transition"
                   onClick={() => setView({ screen: "emails" })}
                 >
                   <Mail className="h-4 w-4" /> Emails voyageurs
                 </button>
               )}
               <button
-                className="flex items-center gap-2 rounded-full bg-ds-accent px-5 py-2.5 text-sm font-semibold text-white hover:brightness-110 transition"
+                className="flex items-center gap-2 rounded-full bg-ds-accent px-5 py-2.5 text-sm font-semibold text-white hover:bg-ds-ink transition"
                 onClick={() => setView({ screen: "new" })}
               >
                 <Plus className="h-4 w-4" /> Nouveau logement
@@ -2385,17 +2385,17 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
                   </div>
                   <div className="space-y-3">
                     <div className="flex flex-wrap items-center gap-2 md:justify-end">
-                      <button onClick={() => handleEditClick(b)} className="flex items-center gap-1.5 rounded-full bg-ds-accent px-5 py-2.5 text-sm font-semibold text-white hover:brightness-110 transition">
+                      <button onClick={() => handleEditClick(b)} className="flex items-center gap-1.5 rounded-full bg-ds-accent px-5 py-2.5 text-sm font-semibold text-white hover:bg-ds-ink transition">
                         Modifier
                       </button>
-                      <a href={`/${b.id}/home`} target="_blank" rel="noreferrer" className="flex items-center gap-1.5 rounded-full bg-ds-seg px-4 py-2 text-sm font-semibold text-ds-ink hover:bg-ds-muted hover:text-white transition">
+                      <a href={`/${b.id}/home`} target="_blank" rel="noreferrer" className="flex items-center gap-1.5 rounded-full bg-ds-seg px-4 py-2 text-sm font-semibold text-ds-ink hover:bg-ds-hover hover:text-white transition">
                         <Eye className="h-3.5 w-3.5" /> Voir
                       </a>
                       <button
                         onClick={() => handleDuplicate(b)}
                         title="Dupliquer ce logement et son contenu"
                         aria-label={`Dupliquer le logement ${b.name}`}
-                        className="flex h-10 w-10 items-center justify-center rounded-full bg-ds-seg text-ds-ink transition hover:bg-ds-muted hover:text-white"
+                        className="flex h-10 w-10 items-center justify-center rounded-full bg-ds-seg text-ds-ink transition hover:bg-ds-hover hover:text-white"
                       >
                         <Copy className="h-4 w-4" />
                       </button>
@@ -2425,7 +2425,7 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
               <button
                 type="button"
                 onClick={() => setToDelete(null)}
-                className="rounded-full bg-ds-seg px-5 py-2.5 text-sm font-semibold text-ds-ink transition hover:bg-ds-muted hover:text-white"
+                className="rounded-full bg-ds-seg px-5 py-2.5 text-sm font-semibold text-ds-ink transition hover:bg-ds-hover hover:text-white"
               >
                 Annuler
               </button>
@@ -2454,7 +2454,7 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
             <button
               onClick={handleDeploy}
               disabled={deployState === "loading"}
-              className="shrink-0 flex items-center gap-2 rounded-full bg-ds-seg px-4 py-2 text-sm font-semibold text-ds-ink hover:bg-ds-muted hover:text-white transition disabled:opacity-40"
+              className="shrink-0 flex items-center gap-2 rounded-full bg-ds-seg px-4 py-2 text-sm font-semibold text-ds-ink hover:bg-ds-hover hover:text-white transition disabled:opacity-40"
             >
               {deployState === "loading" && <span className="inline-block h-3.5 w-3.5 rounded-full border-2 border-ds-ink/30 border-t-ds-ink animate-spin" />}
               {deployState === "ok" ? "✓ Lancé !" : deployState === "error" ? "✗ Erreur" : deployState === "unconfigured" ? "⚠ Hook non configuré" : deployState === "loading" ? "Déploiement…" : "🚀 Déployer"}
@@ -2513,7 +2513,7 @@ function LoginForm({ onSuccess }: { onSuccess: () => void }) {
           <input id="admin-password" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} autoFocus required className="w-full rounded-none border border-ds-line bg-white px-4 py-2.5 text-sm text-ds-ink placeholder:text-ds-ink/30 focus:outline-none focus:ring-2 focus:ring-ds-ink/20" />
         </div>
         {error && <p className="text-sm text-red-600">{error}</p>}
-        <button type="submit" disabled={loading || !password} className="w-full rounded-full bg-ds-accent py-2.5 text-sm font-medium text-white transition hover:brightness-110 disabled:opacity-40">
+        <button type="submit" disabled={loading || !password} className="w-full rounded-full bg-ds-accent py-2.5 text-sm font-medium text-white transition hover:bg-ds-ink disabled:opacity-40">
           {loading ? "Connexion…" : "Se connecter"}
         </button>
       </form>
