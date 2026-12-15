@@ -50,6 +50,7 @@ export type FacilityItem = {
   detail?: Bilingual;
   videoUrl?: string;
   photo?: Photo;
+  photos?: Photo[];
 };
 
 export type FacilitySection = {

@@ -28,7 +28,7 @@ type StayBlock = { kind: "arrivee" | "depart" | "information"; name: Bilingual; 
 type NoteBlock = { icon?: string; title: Bilingual; detail?: Bilingual };
 type Photo = { url: string; caption?: Bilingual };
 type FaqItem = { name: Bilingual; detail?: Bilingual; photo?: Photo };
-type FacilityItem = { name: Bilingual; detail?: Bilingual; videoUrl?: string; videoFile?: string; notice?: Bilingual; photo?: Photo };
+type FacilityItem = { name: Bilingual; detail?: Bilingual; videoUrl?: string; videoFile?: string; notice?: Bilingual; photo?: Photo; photos?: Photo[] };
 type FacilitySection = { id: string; title: Bilingual; kind: "video" | "rules" | "steps"; icon?: string; items: FacilityItem[] };
 
 type BuildingData = {
@@ -997,6 +997,70 @@ function PhotoUpload({ slug, value, onChange }: { slug: string; value?: Photo; o
   );
 }
 
+/** Plusieurs photos pour une notice : ajout multiple, légende, retrait. L'ancienne photo unique est reprise en tête de liste. */
+function PhotoListUpload({ slug, photo, photos, onChange }: { slug: string; photo?: Photo; photos?: Photo[]; onChange: (photos: Photo[]) => void }) {
+  const [uploading, setUploading] = useState(false);
+  const list = [...(photo?.url ? [photo] : []), ...(photos ?? [])];
+
+  const addFiles = async (files: File[]) => {
+    if (!slug) return toast.error("Renseignez d'abord le slug du logement (onglet Infos de base).");
+    const images = files.filter((f) => f.type.startsWith("image/"));
+    if (images.length < files.length) toast.error("Certains fichiers ne sont pas des images et ont été ignorés.");
+    setUploading(true);
+    const added: Photo[] = [];
+    try {
+      for (const file of images) {
+        const form = new FormData();
+        form.append("file", new File([await shrinkPhoto(file)], "photo.jpg", { type: "image/jpeg" }));
+        form.append("slug", slug);
+        form.append("field", `photo-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`);
+        const res = await fetch("/api/upload-image", { method: "POST", credentials: "include", body: form });
+        if (!res.ok) throw new Error("upload_failed");
+        added.push({ url: (await res.json()).url });
+      }
+      if (added.length) toast.success(`${added.length} photo${added.length > 1 ? "s" : ""} envoyée${added.length > 1 ? "s" : ""}. Pensez à enregistrer.`);
+    } catch {
+      toast.error("L'envoi d'une photo a échoué.");
+    } finally {
+      setUploading(false);
+      if (added.length) onChange([...list, ...added]);
+    }
+  };
+
+  return (
+    <div className="space-y-2">
+      <label className={labelCls}>Photos de la notice (optionnel)</label>
+      {list.map((p, i) => (
+        <div key={`${p.url}-${i}`} className="space-y-2 rounded-xl border border-black/10 p-2.5">
+          <img src={p.url} alt="" className="w-full max-w-xs rounded-lg object-cover" />
+          <BilingualInput
+            label="Légende (optionnel)"
+            value={p.caption ?? { fr: "", en: "" }}
+            onChange={(v) => onChange(list.map((x, j) => (j === i ? { ...x, caption: v.fr || v.en ? v : undefined } : x)))}
+          />
+          <div className="flex items-center gap-3 text-sm text-[#1c2626]/50">
+            <button type="button" disabled={i === 0} onClick={() => onChange(moveIn(list, i, -1))} className="hover:text-[#1c2626] disabled:opacity-30">Monter</button>
+            <button type="button" disabled={i === list.length - 1} onClick={() => onChange(moveIn(list, i, 1))} className="hover:text-[#1c2626] disabled:opacity-30">Descendre</button>
+            <button type="button" onClick={() => onChange(list.filter((_, j) => j !== i))} className="hover:text-red-500">Retirer</button>
+          </div>
+        </div>
+      ))}
+      <label className="inline-block cursor-pointer rounded-xl border border-black/15 bg-[#f5f2ed] px-3.5 py-2 text-sm text-[#1c2626] hover:bg-black/5 transition">
+        {uploading ? "Envoi…" : list.length ? "Ajouter des photos" : "Choisir des photos"}
+        <input
+          type="file"
+          accept="image/*"
+          multiple
+          className="hidden"
+          disabled={uploading}
+          onChange={(e) => { const f = Array.from(e.target.files ?? []); e.target.value = ""; if (f.length) addFiles(f); }}
+        />
+      </label>
+      <p className="text-xs text-[#1c2626]/40">Vous pouvez en sélectionner plusieurs à la fois (ex. toutes les pages d'un document photographiées ou exportées en images).</p>
+    </div>
+  );
+}
+
 /* ─── VideoUpload ────────────────────────────────────────────────────────── */
 const VIDEO_CHUNK_SIZE = 2 * 1024 * 1024; // doit rester égal à MEDIA_CHUNK_SIZE (netlify/functions/upload-media.ts)
 const VIDEO_MAX_SIZE = 80 * 1024 * 1024;
@@ -1123,7 +1187,7 @@ function TabGuide({ data, onChange }: { data: BuildingData; onChange: (d: Buildi
                 <BilingualInput label="Nom" value={item.name} onChange={(v) => updateItem(si, ii, { ...item, name: v })} />
                 <BilingualInput label="Description" value={item.detail ?? { fr: "", en: "" }} onChange={(v) => updateItem(si, ii, { ...item, detail: v.fr || v.en ? v : undefined })} multiline />
                 <BilingualInput label="Notice (fenêtre « Voir la notice » ; lignes « - » en puces)" value={item.notice ?? { fr: "", en: "" }} onChange={(v) => updateItem(si, ii, { ...item, notice: v.fr || v.en ? v : undefined })} multiline />
-                <PhotoUpload slug={data.id} value={item.photo} onChange={(photo) => updateItem(si, ii, { ...item, photo })} />
+                <PhotoListUpload slug={data.id} photo={item.photo} photos={item.photos} onChange={(photos) => updateItem(si, ii, { ...item, photo: undefined, photos: photos.length ? photos : undefined })} />
                 <VideoUpload slug={data.id} value={item.videoFile} onChange={(videoFile) => updateItem(si, ii, { ...item, videoFile })} />
                 {!item.videoFile && (
                   <Field label="Ou lien externe vers une vidéo (optionnel)">

@@ -146,6 +146,7 @@ async function translateBuilding(raw: Record<string, unknown>, dict: Map<string,
       title: await tr(sec.title),
       items: await trArr((sec.items as Record<string, unknown>[]) ?? [], async (item) => ({
         ...item, name: await tr(item.name), detail: await tr(item.detail), notice: await tr(item.notice), photo: await trPhoto(item.photo),
+        photos: await trArr((item.photos as unknown[]) ?? [], trPhoto).then((l) => l.filter(Boolean)),
       })),
     })),
   };

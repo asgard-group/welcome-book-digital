@@ -20,7 +20,7 @@ import {
 const actionClass =
   "flex items-center justify-center gap-2 rounded-[8px] py-3 text-sm font-medium text-brand-ink dark:text-white bg-white/70 dark:bg-white/10";
 
-function ContactCard({ member, t }: { member: EmergencyContact; t: Translation }) {
+export function ContactCard({ member, t }: { member: EmergencyContact; t: Translation }) {
   const phone = member.phone.replace(/[^\d+]/g, "");
   return (
     <div className="rounded-xl p-4 backdrop-blur-md bg-brand-surface/80 dark:bg-brand-ink/80 text-brand-ink dark:text-white">
