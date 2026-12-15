@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { IS_MEETING } from "@/lib/brand";
 import { cn } from "@/lib/utils";
 import { SERVICE_ICONS } from "@/lib/serviceIcons";
 import { ArrowRight, Check, Mail, Plus, Wrench } from "lucide-react";
@@ -78,7 +79,9 @@ const contactButton =
 export default function Services() {
   const { t, lang } = useLanguage();
   const { data: property } = useProperty();
-  const [active, setActive] = useState<string>("inclus");
+  const [activeTab, setActive] = useState<string>("inclus");
+  // Meeting : seuls des services supplémentaires sont proposés, pas d'onglet « Inclus ».
+  const active = IS_MEETING ? "devis" : activeTab;
   // Service « En plus » dont la fenêtre de contact est ouverte (null = fermée).
   const [request, setRequest] = useState<QuoteService | null>(null);
   const contact = servicesContact(property);
@@ -105,7 +108,7 @@ export default function Services() {
 
       {/* Widgets */}
       <div className="px-[30px] space-y-4 lg:px-10">
-        <div className="flex rounded-full p-[0.1rem] lg:max-w-md backdrop-blur-md bg-brand-surface/80 dark:bg-brand-ink/80">
+        {!IS_MEETING && <div className="flex rounded-full p-[0.1rem] lg:max-w-md backdrop-blur-md bg-brand-surface/80 dark:bg-brand-ink/80">
           {tabs.map((tab) => (
             <button
               key={tab.id}
@@ -130,7 +133,7 @@ export default function Services() {
               </span>
             </button>
           ))}
-        </div>
+        </div>}
 
         {active === "inclus" && (
           <div className="grid grid-cols-2 lg:grid-cols-3 gap-3">

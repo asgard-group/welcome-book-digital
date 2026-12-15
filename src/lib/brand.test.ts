@@ -6,10 +6,11 @@ describe("marque du site", () => {
     expect(menuKeysFor("living")).toEqual(["checkin", "checkout", "facilities", "services", "explore", "info"]);
   });
 
-  it("Meeting a un état des lieux et « Découvrir les environs », mais pas de Check-in/out", () => {
+  it("Meeting a un état des lieux, mais ni Check-in/out ni « Découvrir les environs »", () => {
     const keys = menuKeysFor("meeting");
-    expect(keys).toEqual(["checkin", "inventory", "facilities", "services", "info", "explore"]);
+    expect(keys).toEqual(["checkin", "inventory", "facilities", "services", "info"]);
     expect(keys).not.toContain("checkout");
+    expect(keys).not.toContain("explore");
   });
 
   it("Living n'a pas d'état des lieux", () => {

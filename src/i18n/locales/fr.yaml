@@ -57,6 +57,10 @@ welcome:
     inventory: "État des lieux"
 
 inventory:
+  entryTitle: "État des lieux d'entrée"
+  exitTitle: "État des lieux de sortie"
+  submitEntry: "Envoyer l'état des lieux d'entrée"
+  submitExit: "Envoyer l'état des lieux de sortie"
   title: "État des lieux"
   subtitle: "À remplir à votre arrivée et à votre départ"
   entry: "Entrée"

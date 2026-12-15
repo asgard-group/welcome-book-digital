@@ -69,6 +69,8 @@ export type PropertyData = {
   validUntil?: number;
   /** "Accès" sub-database: ordered steps to get in (door codes, floor, keys...). */
   access?: (TextEntry & { code?: string; codeFirst?: boolean })[];
+  /** Site Meeting : titre personnalisé du bloc d'accès. */
+  accessTitle?: Bilingual;
   /** "Infos complémentaires" sub-database: lights, A/C, other tips. */
   extraInfo?: TextEntry[];
   /** "Check-in / Check-out" sub-database: arrival, departure and info blocks. */
@@ -103,7 +105,7 @@ export type PropertyData = {
     sections: {
       id: string;
       title: Bilingual;
-      kind: "video" | "info";
+      kind: "video" | "info" | "rules" | "steps";
       icon?: string;
       /** Shared image for "info" (floor) sections. */
       imageUrl?: string;
