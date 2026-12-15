@@ -19,7 +19,7 @@ export default {
         ds: ['Montserrat', 'Helvetica Neue', 'Arial', 'sans-serif'],
       },
       colors: {
-        ds: { ink: "#10222C", muted: "#4A5E69", line: "#D5DEE4", seg: "#F0F2F4", accent: "#043D57", hover: "#6F808B", sky: "#96BEDE" },
+        ds: { ink: "#1C2626", muted: "#606767", line: "#DEDDD8", seg: "#F3F2ED", accent: "#1C2626", hover: "#6B7373", sky: "#81C6C1" },
         border: "hsl(var(--border))",
         input: "hsl(var(--input))",
         ring: "hsl(var(--ring))",

@@ -1278,7 +1278,7 @@ function BuildingForm({
                 <Eye className="h-3.5 w-3.5" /> Prévisualiser
               </a>
             )}
-            <button onClick={handleSave} disabled={saving} className="flex items-center gap-2 rounded-full bg-ds-accent px-5 py-2 text-sm font-semibold text-white hover:bg-ds-ink disabled:opacity-40 transition">
+            <button onClick={handleSave} disabled={saving} className="flex items-center gap-2 rounded-full bg-ds-accent px-5 py-2 text-sm font-semibold text-white hover:bg-ds-hover disabled:opacity-40 transition">
               {saving ? "Enregistrement…" : "Enregistrer"}
             </button>
           </div>
@@ -1607,7 +1607,7 @@ function AccessModal({
             <label className="text-sm font-medium text-ds-ink">Email du voyageur <span className="text-ds-ink/40">(optionnel)</span></label>
             <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="voyageur@exemple.com" className="w-full rounded-none border border-ds-line bg-ds-seg px-4 py-2.5 text-sm text-ds-ink placeholder:text-ds-ink/30 focus:outline-none focus:ring-2 focus:ring-ds-ink/20" />
           </div>
-          <button type="submit" disabled={loading} className="w-full rounded-full bg-ds-accent py-2.5 text-sm font-medium text-white transition hover:bg-ds-ink disabled:opacity-40">
+          <button type="submit" disabled={loading} className="w-full rounded-full bg-ds-accent py-2.5 text-sm font-medium text-white transition hover:bg-ds-hover disabled:opacity-40">
             {loading ? "Création…" : "Générer le lien"}
           </button>
         </form>
@@ -1617,7 +1617,7 @@ function AccessModal({
             <p className="text-xs font-medium text-ds-ink/50 uppercase tracking-wide">Lien d'accès</p>
             <div className="flex gap-2 items-center">
               <input readOnly value={link} onFocus={(e) => e.currentTarget.select()} className="flex-1 min-w-0 rounded-full bg-white border border-ds-line px-3 py-2 text-xs text-ds-ink focus:outline-none" />
-              <button onClick={handleCopy} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-ds-accent text-white hover:bg-ds-ink transition">
+              <button onClick={handleCopy} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-ds-accent text-white hover:bg-ds-hover transition">
                 {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
               </button>
             </div>
@@ -2340,7 +2340,7 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
                 </button>
               )}
               <button
-                className="flex items-center gap-2 rounded-full bg-ds-accent px-5 py-2.5 text-sm font-semibold text-white hover:bg-ds-ink transition"
+                className="flex items-center gap-2 rounded-full bg-ds-accent px-5 py-2.5 text-sm font-semibold text-white hover:bg-ds-hover transition"
                 onClick={() => setView({ screen: "new" })}
               >
                 <Plus className="h-4 w-4" /> Nouveau logement
@@ -2385,7 +2385,7 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
                   </div>
                   <div className="space-y-3">
                     <div className="flex flex-wrap items-center gap-2 md:justify-end">
-                      <button onClick={() => handleEditClick(b)} className="flex items-center gap-1.5 rounded-full bg-ds-accent px-5 py-2.5 text-sm font-semibold text-white hover:bg-ds-ink transition">
+                      <button onClick={() => handleEditClick(b)} className="flex items-center gap-1.5 rounded-full bg-ds-accent px-5 py-2.5 text-sm font-semibold text-white hover:bg-ds-hover transition">
                         Modifier
                       </button>
                       <a href={`/${b.id}/home`} target="_blank" rel="noreferrer" className="flex items-center gap-1.5 rounded-full bg-ds-seg px-4 py-2 text-sm font-semibold text-ds-ink hover:bg-ds-hover hover:text-white transition">
@@ -2513,7 +2513,7 @@ function LoginForm({ onSuccess }: { onSuccess: () => void }) {
           <input id="admin-password" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} autoFocus required className="w-full rounded-none border border-ds-line bg-white px-4 py-2.5 text-sm text-ds-ink placeholder:text-ds-ink/30 focus:outline-none focus:ring-2 focus:ring-ds-ink/20" />
         </div>
         {error && <p className="text-sm text-red-600">{error}</p>}
-        <button type="submit" disabled={loading || !password} className="w-full rounded-full bg-ds-accent py-2.5 text-sm font-medium text-white transition hover:bg-ds-ink disabled:opacity-40">
+        <button type="submit" disabled={loading || !password} className="w-full rounded-full bg-ds-accent py-2.5 text-sm font-medium text-white transition hover:bg-ds-hover disabled:opacity-40">
           {loading ? "Connexion…" : "Se connecter"}
         </button>
       </form>
