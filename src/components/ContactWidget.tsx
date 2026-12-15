@@ -7,6 +7,7 @@ import {
 } from "@/components/ui/accordion";
 import { WhatsAppIcon } from "@/components/WhatsAppIcon";
 import { ExternalLink } from "@/components/ExternalLink";
+import { IS_MEETING } from "@/lib/brand";
 import { useLanguage } from "@/i18n/LanguageContext";
 import type { Translation } from "@/i18n/translations";
 
@@ -45,15 +46,21 @@ export function ContactWidget() {
   const { t } = useLanguage();
   const { data: property } = useProperty();
   const custom = (property?.emergency?.contacts ?? []).filter((c) => c.name?.trim() && c.phone?.trim());
-  const [primary, ...others] = custom.length ? custom : DEFAULT_EMERGENCY_CONTACTS;
+  const all = custom.length ? custom : DEFAULT_EMERGENCY_CONTACTS;
+  // Meeting : les deux premiers contacts sont visibles, les suivants (prestataires) sont dans une liste déroulante.
+  const shown = IS_MEETING ? 2 : 1;
+  const [primaries, others] = [all.slice(0, shown), all.slice(shown)];
   // Email : absent = adresse par défaut, vidé dans l'admin = pas d'email.
-  const email = (property?.emergency?.email ?? DEFAULT_EMERGENCY_EMAIL).trim();
+  // Meeting : pas d'email de contact affiché.
+  const email = IS_MEETING ? "" : (property?.emergency?.email ?? DEFAULT_EMERGENCY_EMAIL).trim();
 
   return (
     <div className="space-y-3">
-      <ContactCard member={primary} t={t} />
+      {primaries.map((member, i) => (
+        <ContactCard key={i} member={member} t={t} />
+      ))}
 
-      {(others.length > 0 || email) && (
+      {(others.length > 0 || (!IS_MEETING && email)) && (
         <Accordion type="single" collapsible>
           <AccordionItem value="other-contacts">
             <AccordionTrigger className="justify-start gap-2 hover:no-underline py-4 text-white lg:text-brand-ink dark:lg:text-white">
@@ -65,7 +72,7 @@ export function ContactWidget() {
                   <ContactCard key={i} member={member} t={t} />
                 ))}
 
-                {email && (
+                {!IS_MEETING && email && (
                   <ExternalLink
                     href={`mailto:${email}`}
                     className="flex items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-medium text-brand-ink dark:text-white backdrop-blur-md bg-brand-surface/80 dark:bg-brand-ink/80"

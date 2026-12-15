@@ -26,6 +26,7 @@ if (IS_MEETING) {
     t.checkin.title = t.welcome.menu.checkin = m.checkin;
     t.facilities.title = t.welcome.menu.facilities = m.facilities;
     t.info.securityTitle = t.welcome.menu.info = m.info;
+    t.contact.otherContacts = lang === "fr" ? "Prestataires" : "Service providers";
     t.checkin.accessTitle = lang === "fr" ? "Accès / ouverture de l'espace" : "Access / opening the space";
   }
   translations.fr.checkin.subtitle = "Wifi, accès à l'espace";

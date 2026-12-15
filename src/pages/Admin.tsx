@@ -17,6 +17,7 @@ import {
   servicesContact,
   type EmergencyContact,
 } from "@/property/emergency";
+import { AlertDialog, AlertDialogContent, AlertDialogDescription, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 /* ─── Types ──────────────────────────────────────────────────────────────── */
@@ -71,8 +72,8 @@ type BuildingData = {
 type BuildingOption = { id: string; name: string; hasDefault?: boolean };
 
 /* ─── Design tokens ──────────────────────────────────────────────────────── */
-const cream = "bg-[#f5f2ed]";
-const card = "bg-white rounded-2xl border border-black/8 shadow-sm";
+const cream = "bg-white";
+const card = "bg-white border border-ds-line";
 
 function emptyBuilding(): BuildingData {
   return {
@@ -122,10 +123,10 @@ function normalizeBuilding(raw: Record<string, unknown>): BuildingData {
 }
 
 /* ─── Reusable form primitives ───────────────────────────────────────────── */
-const inputCls = "w-full rounded-xl border border-black/15 bg-[#f5f2ed] px-3.5 py-2.5 text-sm text-[#1c2626] placeholder:text-[#1c2626]/30 focus:outline-none focus:ring-2 focus:ring-[#1c2626]/20";
-const textareaCls = `${inputCls} resize-y min-h-[80px] font-mono text-xs leading-relaxed`;
-const labelCls = "block text-xs font-medium text-[#1c2626]/60 mb-1 uppercase tracking-wide";
-const sectionTitle = "text-sm font-semibold text-[#1c2626] mb-3";
+const inputCls = "w-full rounded-none border border-ds-line bg-ds-seg px-3.5 py-2.5 text-sm text-ds-ink placeholder:text-ds-ink/30 focus:outline-none focus:border-ds-accent focus:ring-2 focus:ring-ds-sky";
+const textareaCls = `${inputCls} resize-y min-h-[80px] text-[13px] leading-relaxed`;
+const labelCls = "block text-xs font-medium text-ds-ink/60 mb-1 uppercase tracking-wide";
+const sectionTitle = "text-sm font-semibold text-ds-ink mb-3";
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return <div><label className={labelCls}>{label}</label>{children}</div>;
@@ -151,7 +152,7 @@ function AddButton({ label, onClick }: { label: string; onClick: () => void }) {
     <button
       type="button"
       onClick={onClick}
-      className="flex items-center gap-1.5 text-sm text-[#1c2626]/60 hover:text-[#1c2626] border border-dashed border-black/20 rounded-xl px-4 py-2.5 w-full justify-center hover:border-black/40 transition"
+      className="flex items-center gap-1.5 text-sm text-ds-ink/60 hover:text-ds-ink border border-dashed border-ds-line rounded-none px-4 py-2.5 w-full justify-center hover:border-ds-muted/50 transition"
     >
       <Plus className="h-3.5 w-3.5" /> {label}
     </button>
@@ -163,7 +164,7 @@ function RemoveButton({ onClick }: { onClick: () => void }) {
     <button
       type="button"
       onClick={onClick}
-      className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-[#1c2626]/30 hover:text-red-500 hover:bg-red-50 transition"
+      className="flex h-7 w-7 shrink-0 items-center justify-center rounded-none text-ds-ink/30 hover:text-red-500 hover:bg-red-50 transition"
     >
       <Trash2 className="h-3.5 w-3.5" />
     </button>
@@ -188,7 +189,7 @@ function moveProps(i: number, len: number, move: (i: number, dir: -1 | 1) => voi
 }
 
 function MoveButtons({ onMoveUp, onMoveDown }: { onMoveUp?: () => void; onMoveDown?: () => void }) {
-  const cls = "flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-[#1c2626]/40 hover:text-[#1c2626] hover:bg-black/5 transition disabled:opacity-25 disabled:hover:bg-transparent disabled:hover:text-[#1c2626]/40";
+  const cls = "flex h-7 w-7 shrink-0 items-center justify-center rounded-none text-ds-ink/40 hover:text-ds-ink hover:bg-black/5 transition disabled:opacity-25 disabled:hover:bg-transparent disabled:hover:text-ds-ink/40";
   return (
     <>
       <button type="button" onClick={onMoveUp} disabled={!onMoveUp} title="Monter" aria-label="Monter" className={cls}><ChevronUp className="h-4 w-4" /></button>
@@ -199,7 +200,7 @@ function MoveButtons({ onMoveUp, onMoveDown }: { onMoveUp?: () => void; onMoveDo
 
 function ItemCard({ children, onRemove, onMoveUp, onMoveDown }: { children: React.ReactNode; onRemove: () => void; onMoveUp?: () => void; onMoveDown?: () => void }) {
   return (
-    <div className="rounded-xl border border-black/10 bg-white p-4 space-y-3 relative">
+    <div className="rounded-none border border-ds-line bg-white p-4 space-y-3 relative">
       <div className="absolute top-3 right-3 flex items-center gap-0.5">
         {(onMoveUp || onMoveDown) && <MoveButtons onMoveUp={onMoveUp} onMoveDown={onMoveDown} />}
         <RemoveButton onClick={onRemove} />
@@ -210,7 +211,7 @@ function ItemCard({ children, onRemove, onMoveUp, onMoveDown }: { children: Reac
 }
 
 function SectionSep() {
-  return <div className="border-t border-black/8 my-6" />;
+  return <div className="border-t border-ds-line my-6" />;
 }
 
 /* ─── ImageUpload ────────────────────────────────────────────────────────── */
@@ -270,28 +271,28 @@ function ImageUpload({ label, slug, field, value, fallbackSrc, onChange }: {
       <div
         onDrop={handleDrop}
         onDragOver={(e) => e.preventDefault()}
-        className="relative rounded-xl border-2 border-dashed border-black/15 hover:border-black/30 transition overflow-hidden"
+        className="relative rounded-none border-2 border-dashed border-ds-line hover:border-ds-muted/50 transition overflow-hidden"
         style={{ minHeight: 100 }}
       >
         {value ? (
           <div>
             <img src={value} alt="" className="w-full h-32 object-cover rounded-t-xl" />
-            <div className="flex items-center gap-2 px-3 py-2 border-t border-black/8">
-              <label className="cursor-pointer text-xs text-[#1c2626]/60 hover:text-[#1c2626] transition">
+            <div className="flex items-center gap-2 px-3 py-2 border-t border-ds-line">
+              <label className="cursor-pointer text-xs text-ds-ink/60 hover:text-ds-ink transition">
                 Changer
                 <input type="file" accept="image/*" className="sr-only" onChange={(e) => { const f = e.target.files?.[0]; if (f) handleFile(f); }} />
               </label>
-              <span className="text-[#1c2626]/20">·</span>
+              <span className="text-ds-ink/20">·</span>
               <button type="button" onClick={() => onChange("")} className="text-xs text-red-400 hover:text-red-600 transition">Supprimer</button>
             </div>
           </div>
         ) : fallbackSrc ? (
           <div>
             <img src={fallbackSrc} alt="" className="w-full h-32 object-cover rounded-t-xl" />
-            <div className="flex items-center gap-2 px-3 py-2 border-t border-black/8">
-              <span className="text-xs text-[#1c2626]/50">Photo par défaut (affichée actuellement)</span>
-              <span className="text-[#1c2626]/20">·</span>
-              <label className="cursor-pointer text-xs text-[#1c2626]/60 hover:text-[#1c2626] transition">
+            <div className="flex items-center gap-2 px-3 py-2 border-t border-ds-line">
+              <span className="text-xs text-ds-ink/50">Photo par défaut (affichée actuellement)</span>
+              <span className="text-ds-ink/20">·</span>
+              <label className="cursor-pointer text-xs text-ds-ink/60 hover:text-ds-ink transition">
                 {uploading ? "Upload en cours…" : "Remplacer"}
                 <input type="file" accept="image/*" className="sr-only" onChange={(e) => { const f = e.target.files?.[0]; if (f) handleFile(f); }} />
               </label>
@@ -300,10 +301,10 @@ function ImageUpload({ label, slug, field, value, fallbackSrc, onChange }: {
         ) : (
           <label className="flex flex-col items-center justify-center gap-2 py-7 cursor-pointer">
             {uploading
-              ? <span className="inline-block h-5 w-5 rounded-full border-2 border-[#1c2626]/20 border-t-[#1c2626] animate-spin" />
+              ? <span className="inline-block h-5 w-5 rounded-full border-2 border-ds-ink/20 border-t-ds-ink animate-spin" />
               : <span className="text-2xl">↑</span>}
-            <span className="text-sm text-[#1c2626]/50">{uploading ? "Upload en cours…" : "Glisser-déposer ou cliquer"}</span>
-            <span className="text-xs text-[#1c2626]/30">JPG, PNG, WebP — 10 Mo max</span>
+            <span className="text-sm text-ds-ink/50">{uploading ? "Upload en cours…" : "Glisser-déposer ou cliquer"}</span>
+            <span className="text-xs text-ds-ink/30">JPG, PNG, WebP — 10 Mo max</span>
             <input type="file" accept="image/*" className="sr-only" onChange={(e) => { const f = e.target.files?.[0]; if (f) handleFile(f); }} />
           </label>
         )}
@@ -320,7 +321,7 @@ function TabInfos({ data, onChange, originalId }: { data: BuildingData; onChange
   return (
     <div className="space-y-4">
       {/* Identité */}
-      <div className="bg-white rounded-2xl border border-black/8 p-5 space-y-4">
+      <div className="bg-white rounded-none border border-ds-line p-5 space-y-4">
         <p className={sectionTitle}>Identité</p>
         <div className="grid grid-cols-2 gap-4">
           <Field label="Nom public">
@@ -346,7 +347,7 @@ function TabInfos({ data, onChange, originalId }: { data: BuildingData; onChange
       </div>
 
       {/* WiFi principal */}
-      <div className="bg-white rounded-2xl border border-black/8 p-5 space-y-4">
+      <div className="bg-white rounded-none border border-ds-line p-5 space-y-4">
         <p className={sectionTitle}>WiFi principal</p>
         <div className="grid grid-cols-2 gap-4">
           <Field label="Réseau">
@@ -359,9 +360,9 @@ function TabInfos({ data, onChange, originalId }: { data: BuildingData; onChange
       </div>
 
       {/* Encarts libres */}
-      <div className="bg-white rounded-2xl border border-black/8 p-5 space-y-3">
-        <p className={sectionTitle}>Encarts d'information <span className="font-normal text-[#1c2626]/40">(optionnel)</span></p>
-        <p className="text-sm text-[#1c2626]/50">Blocs de texte libres (icône, titre, texte) affichés sur la page Infos pratiques, avant la FAQ.</p>
+      <div className="bg-white rounded-none border border-ds-line p-5 space-y-3">
+        <p className={sectionTitle}>Encarts d'information <span className="font-normal text-ds-ink/40">(optionnel)</span></p>
+        <p className="text-sm text-ds-ink/50">Blocs de texte libres (icône, titre, texte) affichés sur la page Infos pratiques, avant la FAQ.</p>
         {notes.map((note, i) => (
           <ItemCard key={i} onRemove={() => set("notes", notes.filter((_, j) => j !== i))} {...moveProps(i, notes.length, (j, dir) => set("notes", moveIn(notes, j, dir)))}>
             <Field label="Icône"><IconSelect value={note.icon} onChange={(icon) => setNote(i, { ...note, icon })} /></Field>
@@ -373,18 +374,18 @@ function TabInfos({ data, onChange, originalId }: { data: BuildingData; onChange
       </div>
 
       {/* Apparence */}
-      <div className="bg-white rounded-2xl border border-black/8 p-5 space-y-4">
-        <p className={sectionTitle}>Apparence <span className="font-normal text-[#1c2626]/40">(optionnel)</span></p>
+      <div className="bg-white rounded-none border border-ds-line p-5 space-y-4">
+        <p className={sectionTitle}>Apparence <span className="font-normal text-ds-ink/40">(optionnel)</span></p>
         <div className="grid grid-cols-2 gap-4">
           <Field label="Couleur principale">
             <div className="flex gap-2">
-              <input type="color" value={data.colors?.primary ?? "#1c2626"} onChange={(e) => set("colors", { ...data.colors, primary: e.target.value })} className="h-10 w-10 rounded-lg border border-black/15 cursor-pointer" />
+              <input type="color" value={data.colors?.primary ?? "#1c2626"} onChange={(e) => set("colors", { ...data.colors, primary: e.target.value })} className="h-10 w-10 rounded-none border border-ds-line cursor-pointer" />
               <input className={inputCls} value={data.colors?.primary ?? ""} onChange={(e) => set("colors", { ...data.colors, primary: e.target.value })} placeholder="#1c2626" />
             </div>
           </Field>
           <Field label="Couleur secondaire">
             <div className="flex gap-2">
-              <input type="color" value={data.colors?.secondary ?? "#ffffff"} onChange={(e) => set("colors", { ...data.colors, secondary: e.target.value })} className="h-10 w-10 rounded-lg border border-black/15 cursor-pointer" />
+              <input type="color" value={data.colors?.secondary ?? "#ffffff"} onChange={(e) => set("colors", { ...data.colors, secondary: e.target.value })} className="h-10 w-10 rounded-none border border-ds-line cursor-pointer" />
               <input className={inputCls} value={data.colors?.secondary ?? ""} onChange={(e) => set("colors", { ...data.colors, secondary: e.target.value })} placeholder="#ffffff" />
             </div>
           </Field>
@@ -422,7 +423,7 @@ function InfoSectionEditor({ data, onChange, kind, heading, defaultTitle, itemLa
     <div className="space-y-3 pt-4">
       {idx.length === 0 && (
         <>
-          <p className="text-sm text-[#1c2626]/50">{emptyLabel}</p>
+          <p className="text-sm text-ds-ink/50">{emptyLabel}</p>
           <AddButton label={`Ajouter ${heading}`} onClick={addSection} />
         </>
       )}
@@ -432,14 +433,14 @@ function InfoSectionEditor({ data, onChange, kind, heading, defaultTitle, itemLa
         return (
           <div key={section.id} className={`${card} p-4 space-y-3`}>
             <BilingualInput label={`Titre : ${heading}`} value={section.title} onChange={(v) => updateSection(si, { ...section, title: v })} />
-            <p className="text-xs font-medium text-[#1c2626]/50 uppercase tracking-wide pt-2">{kind === "steps" ? "Étapes" : "Règles"}</p>
+            <p className="text-xs font-medium text-ds-ink/50 uppercase tracking-wide pt-2">{kind === "steps" ? "Étapes" : "Règles"}</p>
             {section.items.map((item, ii) => (
               <ItemCard
                 key={ii}
                 onRemove={() => updateSection(si, { ...section, items: section.items.filter((_, j) => j !== ii) })}
                 {...moveProps(ii, section.items.length, (i, d) => updateSection(si, { ...section, items: moveIn(section.items, i, d) }))}
               >
-                {kind === "steps" && <div className="text-xs font-semibold text-[#1c2626]/40 uppercase tracking-widest mb-2">Étape {ii + 1}</div>}
+                {kind === "steps" && <div className="text-xs font-semibold text-ds-ink/40 uppercase tracking-widest mb-2">Étape {ii + 1}</div>}
                 <BilingualInput label={itemLabel} value={item.name} onChange={(v) => updateItem(ii, { ...item, name: v })} />
                 <BilingualInput label="Précision (optionnel)" value={item.detail ?? { fr: "", en: "" }} onChange={(v) => updateItem(ii, { ...item, detail: v.fr || v.en ? v : undefined })} multiline />
               </ItemCard>
@@ -470,21 +471,21 @@ function TabAcces({ data, onChange }: { data: BuildingData; onChange: (d: Buildi
             value={data.accessTitle ?? { fr: "Accès / ouverture de l'espace", en: "" }}
             onChange={(v) => onChange({ ...data, accessTitle: v })}
           />
-          <p className="text-xs font-medium text-[#1c2626]/50 uppercase tracking-wide pt-2">Étapes</p>
+          <p className="text-xs font-medium text-ds-ink/50 uppercase tracking-wide pt-2">Étapes</p>
         </>
       ) : (
-        <p className="text-sm text-[#1c2626]/50 mb-4">Étapes pour accéder à l'appartement (codes, ascenseur, porte…)</p>
+        <p className="text-sm text-ds-ink/50 mb-4">Étapes pour accéder à l'appartement (codes, ascenseur, porte…)</p>
       )}
       {steps.map((step, i) => (
         <ItemCard key={i} onRemove={() => remove(i)} {...moveProps(i, steps.length, move)}>
-          <div className="text-xs font-semibold text-[#1c2626]/40 uppercase tracking-widest mb-2">Étape {i + 1}</div>
+          <div className="text-xs font-semibold text-ds-ink/40 uppercase tracking-widest mb-2">Étape {i + 1}</div>
           <BilingualInput label="Titre de l'étape" value={step.name} onChange={(v) => update(i, { ...step, name: v })} />
           <BilingualInput label="Description" value={step.detail ?? { fr: "", en: "" }} onChange={(v) => update(i, { ...step, detail: v.fr || v.en ? v : undefined })} />
           <Field label="Code (optionnel)">
             <input className={inputCls} value={step.code ?? ""} onChange={(e) => update(i, { ...step, code: e.target.value || undefined })} placeholder="A3187" />
           </Field>
           {step.code && step.detail?.fr && (
-            <label className="flex items-center gap-2 text-sm text-[#1c2626]/70 cursor-pointer">
+            <label className="flex items-center gap-2 text-sm text-ds-ink/70 cursor-pointer">
               <input type="checkbox" checked={!!step.codeFirst} onChange={(e) => update(i, { ...step, codeFirst: e.target.checked || undefined })} />
               Afficher le code avant la description (ex. « A4326 puis OK sur l'interphone »)
             </label>
@@ -506,7 +507,7 @@ function TabInventaire({ data, onChange }: { data: BuildingData; onChange: (d: B
   };
   return (
     <div className="space-y-3">
-      <p className="text-sm text-[#1c2626]/50">
+      <p className="text-sm text-ds-ink/50">
         Écrivez un point à vérifier par ligne : la même liste sert à l'état des lieux d'entrée (à l'arrivée) et à celui de sortie (au départ). Le client peut aussi ajouter des photos et un commentaire.
         Les états des lieux envoyés se consultent depuis l'accueil de l'admin, bouton « États des lieux ».
       </p>
@@ -518,7 +519,7 @@ function TabInventaire({ data, onChange }: { data: BuildingData; onChange: (d: B
           placeholder={"Clé et badges d'entrée\n9 badges\n2 micros\nMénage de l'espace fait"}
         />
       </Field>
-      <p className="text-xs text-[#1c2626]/40">Modifier la liste ne change pas les états des lieux déjà envoyés : chacun garde la liste qui était en place.</p>
+      <p className="text-xs text-ds-ink/40">Modifier la liste ne change pas les états des lieux déjà envoyés : chacun garde la liste qui était en place.</p>
     </div>
   );
 }
@@ -548,7 +549,7 @@ function TabCheckin({ data, onChange }: { data: BuildingData; onChange: (d: Buil
 
   return (
     <div className="space-y-3">
-      <div className="bg-white rounded-2xl border border-black/8 p-5 space-y-4">
+      <div className="bg-white rounded-none border border-ds-line p-5 space-y-4">
         <p className={sectionTitle}>Bandeau des horaires</p>
         <div className="grid grid-cols-2 gap-4">
           <BilingualInput label="Libellé d'arrivée" value={arrivalLabel} onChange={(v) => setSch({ arrivalLabel: v.fr === fr.checkout.arrivalLabel ? undefined : v })} />
@@ -560,9 +561,9 @@ function TabCheckin({ data, onChange }: { data: BuildingData; onChange: (d: Buil
             <input className={inputCls} value={departureTime} onChange={(e) => setSch({ departureTime: e.target.value })} placeholder={DEFAULT_DEPARTURE_TIME} />
           </Field>
         </div>
-        <p className="text-sm text-[#1c2626]/50">Un champ laissé vide reprend la valeur par défaut. Le raccourci en bas de la page reprend le nom des services cochés dans l'onglet Services.</p>
+        <p className="text-sm text-ds-ink/50">Un champ laissé vide reprend la valeur par défaut. Le raccourci en bas de la page reprend le nom des services cochés dans l'onglet Services.</p>
       </div>
-      <p className="text-sm text-[#1c2626]/50 mb-4">Les lignes commençant par « - » s'affichent en puces dans l'app ; les autres sauts de ligne sont conservés.</p>
+      <p className="text-sm text-ds-ink/50 mb-4">Les lignes commençant par « - » s'affichent en puces dans l'app ; les autres sauts de ligne sont conservés.</p>
       {stays.map((block, i) => (
         <ItemCard key={i} onRemove={() => remove(i)} {...moveProps(i, stays.length, move)}>
           <Field label="Type de bloc">
@@ -597,7 +598,7 @@ function TabFaq({ data, onChange }: { data: BuildingData; onChange: (d: Building
 
   return (
     <div className="space-y-3">
-      <p className="text-sm text-[#1c2626]/50 mb-4">Questions / réponses affichées en accordéon sur la page d'accès.</p>
+      <p className="text-sm text-ds-ink/50 mb-4">Questions / réponses affichées en accordéon sur la page d'accès.</p>
       {items.map((item, i) => (
         <ItemCard key={i} onRemove={() => remove(i)} {...moveProps(i, items.length, move)}>
           <BilingualInput label="Question" value={item.name} onChange={(v) => update(i, { ...item, name: v })} />
@@ -615,7 +616,7 @@ function IconSelect({ value, onChange, options = SERVICE_ICON_OPTIONS }: { value
   const known = options.some((o) => o.value === value);
   return (
     <Select value={value || "none"} onValueChange={(v) => onChange(v === "none" ? undefined : v)}>
-      <SelectTrigger className="h-auto rounded-xl border-black/15 bg-[#f5f2ed] px-3.5 py-2.5 text-sm text-[#1c2626]">
+      <SelectTrigger className="h-auto rounded-none border-ds-line bg-ds-seg px-3.5 py-2.5 text-sm text-ds-ink">
         <SelectValue placeholder="Aucune icône" />
       </SelectTrigger>
       <SelectContent>
@@ -662,12 +663,12 @@ function ServiceList({
             {withStayLink && (
               <Field label="Email de contact (optionnel)">
                 <input className={inputCls} type="email" value={svc.email ?? ""} onChange={(e) => update(i, { ...svc, email: e.target.value || undefined })} placeholder="reservation@joro-space.fr" />
-                <p className="mt-1.5 text-xs text-[#1c2626]/40">Quand le voyageur clique sur ce service, il voit un bouton WhatsApp. Si vous renseignez un email, un second bouton « email » s'ajoute en dessous.</p>
+                <p className="mt-1.5 text-xs text-ds-ink/40">Quand le voyageur clique sur ce service, il voit un bouton WhatsApp. Si vous renseignez un email, un second bouton « email » s'ajoute en dessous.</p>
               </Field>
             )}
           </div>
           {withStayLink && (
-            <label className="flex items-center gap-2 text-sm text-[#1c2626]/70 cursor-pointer">
+            <label className="flex items-center gap-2 text-sm text-ds-ink/70 cursor-pointer">
               <input type="checkbox" checked={!!svc.stayLink} onChange={(e) => update(i, { ...svc, stayLink: e.target.checked })} />
               Rappeler ce service en bas de la page Check-in/out
             </label>
@@ -692,8 +693,8 @@ function TabServices({ data, onChange }: { data: BuildingData; onChange: (d: Bui
       <SectionSep />
       <div className="space-y-3">
         <p className={sectionTitle}>Contact WhatsApp des services « En plus »</p>
-        <div className="rounded-xl border border-black/10 bg-white p-4 flex flex-wrap items-center justify-between gap-3">
-          <p className="min-w-0 flex-1 basis-64 text-sm text-[#1c2626]/50">
+        <div className="rounded-none border border-ds-line bg-white p-4 flex flex-wrap items-center justify-between gap-3">
+          <p className="min-w-0 flex-1 basis-64 text-sm text-ds-ink/50">
             Personne contactée par le bouton WhatsApp des services « En plus », à choisir parmi les contacts de l'onglet Urgences.
           </p>
             <Select value={chosen.phone} onValueChange={(phone) => {
@@ -701,7 +702,7 @@ function TabServices({ data, onChange }: { data: BuildingData; onChange: (d: Bui
               // Le premier contact est le choix par défaut : rien à enregistrer dans ce cas.
               onChange({ ...data, servicesContact: c && c !== contacts[0] ? { name: c.name, phone: c.phone } : undefined });
             }}>
-              <SelectTrigger className="h-auto w-[320px] max-w-full rounded-xl border-black/15 bg-[#f5f2ed] px-3.5 py-2.5 text-sm text-[#1c2626]">
+              <SelectTrigger className="h-auto w-[320px] max-w-full rounded-none border-ds-line bg-ds-seg px-3.5 py-2.5 text-sm text-ds-ink">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -746,7 +747,7 @@ function PlaceList({
 
   return (
     <div className="space-y-3">
-      <p className="text-sm text-[#1c2626]/50">Dans l'app, les lieux sont triés automatiquement du plus proche au plus éloigné (d'après la distance saisie) ; « Jöro Kaffé » reste toujours en tête.</p>
+      <p className="text-sm text-ds-ink/50">Dans l'app, les lieux sont triés automatiquement du plus proche au plus éloigné (d'après la distance saisie) ; « Jöro Kaffé » reste toujours en tête.</p>
       {items.map((place, i) => (
         <ItemCard key={i} onRemove={() => remove(i)}>
           <div className="grid grid-cols-2 gap-3">
@@ -785,7 +786,7 @@ function TabExplorer({ data, onChange }: { data: BuildingData; onChange: (d: Bui
             key={key}
             type="button"
             onClick={() => setCat(key)}
-            className={`px-3.5 py-1.5 rounded-full text-sm transition ${cat === key ? "bg-[#1c2626] text-white" : "bg-black/8 text-[#1c2626]/70 hover:bg-black/12"}`}
+            className={`px-3.5 py-1.5 rounded-full text-sm transition ${cat === key ? "bg-ds-ink text-white" : "bg-black/8 text-ds-ink/70 hover:bg-black/12"}`}
           >
             {label}
             <span className="ml-1.5 text-xs opacity-60">{data.addresses[key].length}</span>
@@ -845,7 +846,7 @@ function TabTextes({ data, onChange }: { data: BuildingData; onChange: (d: Build
 
   return (
     <div className="space-y-3">
-      <p className="text-sm text-[#1c2626]/50 mb-4">
+      <p className="text-sm text-ds-ink/50 mb-4">
         Le titre d'une page sert aussi de libellé à son bouton sur la page d'accueil. Les flèches ↑ ↓ changent l'ordre des boutons de la page d'accueil. Les champs sont préremplis avec le texte actuel : modifiez-le directement. Un champ laissé vide reprend le texte par défaut ; cochez « Pas de sous-titre » pour ne rien afficher. La corbeille rétablit les textes par défaut de la page. Saisissez en français : l'anglais est traduit à l'enregistrement.
       </p>
       {pages.map((p) => {
@@ -854,12 +855,12 @@ function TabTextes({ data, onChange }: { data: BuildingData; onChange: (d: Build
         const pos = order.indexOf(p.key as (typeof order)[number]);
         return (
           <ItemCard key={p.key} onRemove={() => setPage(p.key, { title: undefined, subtitle: undefined, hideSubtitle: false, notice: undefined })} {...(pos >= 0 ? moveProps(pos, order.length, moveMenu) : {})}>
-            <div className="text-xs font-semibold text-[#1c2626]/40 uppercase tracking-widest mb-2">{p.label}</div>
+            <div className="text-xs font-semibold text-ds-ink/40 uppercase tracking-widest mb-2">{p.label}</div>
             <BilingualInput label="Titre" placeholder={p.title} value={shown(titleOf(p.key), p.title)} onChange={(v) => setPage(p.key, { title: stored(v, p.title) })} />
             {!hidden && (
               <BilingualInput label="Sous-titre" placeholder={p.subtitle} value={shown(page?.subtitle, p.subtitle)} onChange={(v) => setPage(p.key, { subtitle: stored(v, p.subtitle) })} multiline />
             )}
-            <label className="flex items-center gap-2 text-sm text-[#1c2626]/70 cursor-pointer">
+            <label className="flex items-center gap-2 text-sm text-ds-ink/70 cursor-pointer">
               <input type="checkbox" checked={hidden} onChange={(e) => setPage(p.key, { hideSubtitle: e.target.checked })} />
               Pas de sous-titre
             </label>
@@ -882,7 +883,7 @@ function TabTextes({ data, onChange }: { data: BuildingData; onChange: (d: Build
 function TabUrgences({ data, onChange }: { data: BuildingData; onChange: (d: BuildingData) => void }) {
   // Tant que rien n'est personnalisé, le formulaire montre le contenu par défaut de la page.
   const em = data.emergency ?? {};
-  const info = em.info ?? { fr: DEFAULT_EMERGENCY_INFO.fr, en: "" };
+  const info = em.info ?? { fr: IS_MEETING ? "" : DEFAULT_EMERGENCY_INFO.fr, en: "" };
   const contacts = em.contacts ?? DEFAULT_EMERGENCY_CONTACTS;
   const email = em.email ?? DEFAULT_EMERGENCY_EMAIL;
   const set = (patch: Partial<NonNullable<BuildingData["emergency"]>>) =>
@@ -891,17 +892,17 @@ function TabUrgences({ data, onChange }: { data: BuildingData; onChange: (d: Bui
 
   return (
     <div className="space-y-6">
-      <p className="text-sm text-[#1c2626]/50">
+      <p className="text-sm text-ds-ink/50">
         Les numéros d'urgence (112, 17, 15, 18) sont fixes. Le bloc Information et les contacts ci-dessous sont propres à ce logement.
       </p>
 
-      <div className="rounded-xl border border-black/10 bg-white p-4">
-        <BilingualInput label="Bloc Information" value={info} onChange={(v) => set({ info: v })} multiline />
+      <div className="rounded-none border border-ds-line bg-white p-4">
+        <BilingualInput label={IS_MEETING ? "Bloc Information (laisser vide pour ne pas l'afficher)" : "Bloc Information"} value={info} onChange={(v) => set({ info: v })} multiline />
       </div>
 
       <div className="space-y-3">
         <p className={sectionTitle}>Contacts</p>
-        <p className="text-sm text-[#1c2626]/50">Le premier contact est mis en avant ; les suivants sont repliés sous « Autre contact en cas d'urgence ». Téléphone au format international (+33…), utilisé pour l'appel et WhatsApp.</p>
+        <p className="text-sm text-ds-ink/50">{IS_MEETING ? "Les deux premiers contacts sont affichés ; les suivants (prestataires) sont repliés sous « Prestataires »." : "Le premier contact est mis en avant ; les suivants sont repliés sous « Autre contact en cas d'urgence »."} Téléphone au format international (+33…), utilisé pour l'appel et WhatsApp.</p>
         {contacts.map((c, i) => (
           <ItemCard key={i} onRemove={() => set({ contacts: contacts.filter((_, j) => j !== i) })} {...moveProps(i, contacts.length, (j, dir) => set({ contacts: moveIn(contacts, j, dir) }))}>
             <Field label="Nom"><input className={inputCls} value={c.name} onChange={(e) => update(i, { ...c, name: e.target.value })} /></Field>
@@ -912,11 +913,11 @@ function TabUrgences({ data, onChange }: { data: BuildingData; onChange: (d: Bui
         <AddButton label="Ajouter un contact" onClick={() => set({ contacts: [...contacts, { name: "", role: "", phone: "" }] })} />
       </div>
 
-      <div className="rounded-xl border border-black/10 bg-white p-4">
+      {!IS_MEETING && <div className="rounded-none border border-ds-line bg-white p-4">
         <Field label="Email de contact (laisser vide pour ne pas l'afficher)">
           <input className={inputCls} type="email" value={email} onChange={(e) => set({ email: e.target.value })} />
         </Field>
-      </div>
+      </div>}
     </div>
   );
 }
@@ -969,9 +970,9 @@ function PhotoUpload({ slug, value, onChange }: { slug: string; value?: Photo; o
   return (
     <div className="space-y-2">
       <label className={labelCls}>Photo (optionnel)</label>
-      {value?.url && <img src={value.url} alt="" className="w-full max-w-xs rounded-xl object-cover" />}
+      {value?.url && <img src={value.url} alt="" className="w-full max-w-xs rounded-none object-cover" />}
       <div className="flex items-center gap-3">
-        <label className="cursor-pointer rounded-xl border border-black/15 bg-[#f5f2ed] px-3.5 py-2 text-sm text-[#1c2626] hover:bg-black/5 transition">
+        <label className="cursor-pointer rounded-none border border-ds-line bg-ds-seg px-3.5 py-2 text-sm text-ds-ink hover:bg-black/5 transition">
           {uploading ? "Envoi…" : value?.url ? "Remplacer la photo" : "Choisir une photo"}
           <input
             type="file"
@@ -982,7 +983,7 @@ function PhotoUpload({ slug, value, onChange }: { slug: string; value?: Photo; o
           />
         </label>
         {value?.url && !uploading && (
-          <button type="button" onClick={() => onChange(undefined)} className="text-sm text-[#1c2626]/50 hover:text-red-500 transition">Retirer</button>
+          <button type="button" onClick={() => onChange(undefined)} className="text-sm text-ds-ink/50 hover:text-red-500 transition">Retirer</button>
         )}
       </div>
       {value?.url && (
@@ -992,7 +993,7 @@ function PhotoUpload({ slug, value, onChange }: { slug: string; value?: Photo; o
           onChange={(v) => onChange({ ...value, caption: v.fr || v.en ? v : undefined })}
         />
       )}
-      <p className="text-xs text-[#1c2626]/40">Une seule photo, réduite automatiquement avant l'envoi. Elle s'affiche sous le texte quand la réponse est ouverte.</p>
+      <p className="text-xs text-ds-ink/40">Une seule photo, réduite automatiquement avant l'envoi. Elle s'affiche sous le texte quand la réponse est ouverte.</p>
     </div>
   );
 }
@@ -1031,21 +1032,21 @@ function PhotoListUpload({ slug, photo, photos, onChange }: { slug: string; phot
     <div className="space-y-2">
       <label className={labelCls}>Photos de la notice (optionnel)</label>
       {list.map((p, i) => (
-        <div key={`${p.url}-${i}`} className="space-y-2 rounded-xl border border-black/10 p-2.5">
-          <img src={p.url} alt="" className="w-full max-w-xs rounded-lg object-cover" />
+        <div key={`${p.url}-${i}`} className="space-y-2 rounded-none border border-ds-line p-2.5">
+          <img src={p.url} alt="" className="w-full max-w-xs rounded-none object-cover" />
           <BilingualInput
             label="Légende (optionnel)"
             value={p.caption ?? { fr: "", en: "" }}
             onChange={(v) => onChange(list.map((x, j) => (j === i ? { ...x, caption: v.fr || v.en ? v : undefined } : x)))}
           />
-          <div className="flex items-center gap-3 text-sm text-[#1c2626]/50">
-            <button type="button" disabled={i === 0} onClick={() => onChange(moveIn(list, i, -1))} className="hover:text-[#1c2626] disabled:opacity-30">Monter</button>
-            <button type="button" disabled={i === list.length - 1} onClick={() => onChange(moveIn(list, i, 1))} className="hover:text-[#1c2626] disabled:opacity-30">Descendre</button>
+          <div className="flex items-center gap-3 text-sm text-ds-ink/50">
+            <button type="button" disabled={i === 0} onClick={() => onChange(moveIn(list, i, -1))} className="hover:text-ds-ink disabled:opacity-30">Monter</button>
+            <button type="button" disabled={i === list.length - 1} onClick={() => onChange(moveIn(list, i, 1))} className="hover:text-ds-ink disabled:opacity-30">Descendre</button>
             <button type="button" onClick={() => onChange(list.filter((_, j) => j !== i))} className="hover:text-red-500">Retirer</button>
           </div>
         </div>
       ))}
-      <label className="inline-block cursor-pointer rounded-xl border border-black/15 bg-[#f5f2ed] px-3.5 py-2 text-sm text-[#1c2626] hover:bg-black/5 transition">
+      <label className="inline-block cursor-pointer rounded-none border border-ds-line bg-ds-seg px-3.5 py-2 text-sm text-ds-ink hover:bg-black/5 transition">
         {uploading ? "Envoi…" : list.length ? "Ajouter des photos" : "Choisir des photos"}
         <input
           type="file"
@@ -1056,7 +1057,7 @@ function PhotoListUpload({ slug, photo, photos, onChange }: { slug: string; phot
           onChange={(e) => { const f = Array.from(e.target.files ?? []); e.target.value = ""; if (f.length) addFiles(f); }}
         />
       </label>
-      <p className="text-xs text-[#1c2626]/40">Vous pouvez en sélectionner plusieurs à la fois (ex. toutes les pages d'un document photographiées ou exportées en images).</p>
+      <p className="text-xs text-ds-ink/40">Vous pouvez en sélectionner plusieurs à la fois (ex. toutes les pages d'un document photographiées ou exportées en images).</p>
     </div>
   );
 }
@@ -1106,9 +1107,9 @@ function VideoUpload({ slug, value, onChange }: { slug: string; value?: string; 
   return (
     <div className="space-y-1.5">
       <label className={labelCls}>Vidéo de la notice (optionnel)</label>
-      {value && <video src={value} controls playsInline preload="metadata" className="w-full max-w-xs rounded-xl bg-black" />}
+      {value && <video src={value} controls playsInline preload="metadata" className="w-full max-w-xs rounded-none bg-black" />}
       <div className="flex items-center gap-3">
-        <label className="cursor-pointer rounded-xl border border-black/15 bg-[#f5f2ed] px-3.5 py-2 text-sm text-[#1c2626] hover:bg-black/5 transition">
+        <label className="cursor-pointer rounded-none border border-ds-line bg-ds-seg px-3.5 py-2 text-sm text-ds-ink hover:bg-black/5 transition">
           {progress !== null ? `Envoi… ${progress} %` : value ? "Remplacer la vidéo" : "Choisir une vidéo"}
           <input
             type="file"
@@ -1119,10 +1120,10 @@ function VideoUpload({ slug, value, onChange }: { slug: string; value?: string; 
           />
         </label>
         {value && progress === null && (
-          <button type="button" onClick={() => onChange(undefined)} className="text-sm text-[#1c2626]/50 hover:text-red-500 transition">Retirer</button>
+          <button type="button" onClick={() => onChange(undefined)} className="text-sm text-ds-ink/50 hover:text-red-500 transition">Retirer</button>
         )}
       </div>
-      <p className="text-xs text-[#1c2626]/40">MP4 conseillé (lisible sur tous les téléphones), 80 Mo maximum. La vidéo s'affiche sous le texte, dans la fenêtre de notice.</p>
+      <p className="text-xs text-ds-ink/40">MP4 conseillé (lisible sur tous les téléphones), 80 Mo maximum. La vidéo s'affiche sous le texte, dans la fenêtre de notice.</p>
     </div>
   );
 }
@@ -1152,17 +1153,17 @@ function TabGuide({ data, onChange }: { data: BuildingData; onChange: (d: Buildi
   return (
     <div className="space-y-4">
       {IS_MEETING && (
-        <p className="text-sm text-[#1c2626]/50">La sortie de l'espace et le règlement intérieur se modifient dans l'onglet « Informations pratiques ».</p>
+        <p className="text-sm text-ds-ink/50">La sortie de l'espace et le règlement intérieur se modifient dans l'onglet « Informations pratiques ».</p>
       )}
       {sections.map((section, si) => IS_MEETING && (section.kind === "rules" || section.kind === "steps") ? null : (
         <div key={section.id} className={`${card} p-4 space-y-4`}>
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-[#1c2626]/40 uppercase tracking-widest">
+            <span className="text-xs font-semibold text-ds-ink/40 uppercase tracking-widest">
               Section {sections.slice(0, si + 1).filter((x) => !(IS_MEETING && (x.kind === "rules" || x.kind === "steps"))).length}
             </span>
             <div className="flex items-center gap-0.5">
               <MoveButtons {...moveProps(si, sections.length, moveSection)} />
-              <button type="button" onClick={() => removeSection(si)} className="flex h-7 w-7 items-center justify-center rounded-lg text-[#1c2626]/30 hover:text-red-500 hover:bg-red-50 transition">
+              <button type="button" onClick={() => removeSection(si)} className="flex h-7 w-7 items-center justify-center rounded-none text-ds-ink/30 hover:text-red-500 hover:bg-red-50 transition">
                 <Trash2 className="h-3.5 w-3.5" />
               </button>
             </div>
@@ -1180,8 +1181,8 @@ function TabGuide({ data, onChange }: { data: BuildingData; onChange: (d: Buildi
             </Field>
           </div>
 
-          <div className="border-t border-black/8 pt-4 space-y-3">
-            <p className="text-xs font-medium text-[#1c2626]/50 uppercase tracking-wide">Éléments</p>
+          <div className="border-t border-ds-line pt-4 space-y-3">
+            <p className="text-xs font-medium text-ds-ink/50 uppercase tracking-wide">Éléments</p>
             {section.items.map((item, ii) => (
               <ItemCard key={ii} onRemove={() => removeItem(si, ii)} {...moveProps(ii, section.items.length, (i, d) => moveItem(si, i, d))}>
                 <BilingualInput label="Nom" value={item.name} onChange={(v) => updateItem(si, ii, { ...item, name: v })} />
@@ -1254,15 +1255,15 @@ function BuildingForm({
   return (
     <div className={`min-h-screen w-full ${cream}`}>
       {/* Header */}
-      <header className="border-b border-black/8 bg-white px-6 py-4 sticky top-0 z-30">
+      <header className="border-b border-ds-line bg-white px-6 pt-5 pb-0 sticky top-0 z-30">
         <div className="mx-auto max-w-5xl flex items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <button onClick={onCancel} className="flex h-9 w-9 items-center justify-center rounded-xl bg-black/8 hover:bg-black/12 transition">
-              <ChevronLeft className="h-4 w-4 text-[#1c2626]" />
+            <button onClick={onCancel} className="flex h-10 w-10 items-center justify-center rounded-full bg-ds-seg hover:bg-ds-hover transition">
+              <ChevronLeft className="h-4 w-4 text-ds-ink" />
             </button>
             <div>
-              <p className="text-xs text-[#1c2626]/40 uppercase tracking-widest">{isNew ? "Nouveau logement" : "Modifier"}</p>
-              <p className="font-semibold text-[#1c2626]">{data.name || "Sans nom"}</p>
+              <p className="text-xs font-semibold text-ds-muted uppercase tracking-[0.12em]">{isNew ? "Nouveau logement" : "Modifier"}</p>
+              <p className="text-2xl font-bold leading-tight tracking-tight text-ds-ink">{data.name || "Sans nom"}</p>
             </div>
           </div>
           <div className="flex items-center gap-2">
@@ -1272,25 +1273,25 @@ function BuildingForm({
                 target="_blank"
                 rel="noreferrer"
                 onClick={() => setAdminPreview(data.id, data)}
-                className="flex items-center gap-1.5 rounded-xl border border-black/15 px-3.5 py-2 text-sm text-[#1c2626] hover:bg-black/4 transition"
+                className="flex items-center gap-1.5 rounded-full bg-ds-seg px-4 py-2 text-sm font-semibold text-ds-ink hover:bg-ds-hover transition"
               >
                 <Eye className="h-3.5 w-3.5" /> Prévisualiser
               </a>
             )}
-            <button onClick={handleSave} disabled={saving} className="flex items-center gap-2 rounded-xl bg-[#1c2626] px-4 py-2 text-sm font-medium text-white hover:bg-[#1c2626]/85 disabled:opacity-40 transition">
+            <button onClick={handleSave} disabled={saving} className="flex items-center gap-2 rounded-full bg-ds-accent px-5 py-2 text-sm font-semibold text-white hover:bg-ds-soft disabled:opacity-40 transition">
               {saving ? "Enregistrement…" : "Enregistrer"}
             </button>
           </div>
         </div>
 
         {/* Tab nav */}
-        <div className="mx-auto max-w-5xl mt-3 flex gap-1 overflow-x-auto pb-px">
+        <div className="mx-auto max-w-5xl mt-3 flex gap-6 overflow-x-auto">
           {VISIBLE_TABS.map(({ id, label }) => (
             <button
               key={id}
               type="button"
               onClick={() => setTab(id)}
-              className={`shrink-0 px-4 py-1.5 rounded-full text-sm transition ${tab === id ? "bg-[#1c2626] text-white" : "text-[#1c2626]/60 hover:bg-black/8"}`}
+              className={`shrink-0 border-b-[2.5px] px-0.5 pb-2 pt-1 text-[15px] font-semibold transition ${tab === id ? "border-ds-ink text-ds-ink" : "border-transparent text-ds-muted hover:text-ds-ink"}`}
             >
               {label}
             </button>
@@ -1353,7 +1354,7 @@ function fmt(ts: number) {
 function StatusBadge({ status }: { status: GrantEntry["status"] }) {
   const styles: Record<GrantEntry["status"], string> = {
     active: "bg-emerald-50 text-emerald-700",
-    expired: "bg-black/8 text-[#1c2626]/50",
+    expired: "bg-black/8 text-ds-ink/50",
     revoked: "bg-red-50 text-red-600",
   };
   const labels: Record<GrantEntry["status"], string> = { active: "Actif", expired: "Expiré", revoked: "Révoqué" };
@@ -1402,8 +1403,8 @@ function GrantsSection({ onLogout, refreshKey }: { onLogout: () => void; refresh
   return (
     <section className="space-y-3">
       <div className="flex items-center justify-between">
-        <h2 className="text-lg font-semibold text-[#1c2626]">Accès voyageurs</h2>
-        <button onClick={load} className="text-xs text-[#1c2626]/50 hover:text-[#1c2626] transition">
+        <h2 className="text-lg font-semibold text-ds-ink">Accès voyageurs</h2>
+        <button onClick={load} className="text-xs text-ds-ink/50 hover:text-ds-ink transition">
           Actualiser
         </button>
       </div>
@@ -1413,7 +1414,7 @@ function GrantsSection({ onLogout, refreshKey }: { onLogout: () => void; refresh
         </div>
       ) : grants.length === 0 ? (
         <div className={`${card} px-6 py-8 text-center`}>
-          <p className="text-sm text-[#1c2626]/50">Aucun accès créé pour le moment.</p>
+          <p className="text-sm text-ds-ink/50">Aucun accès créé pour le moment.</p>
         </div>
       ) : (
         <div className={`${card} divide-y divide-black/8 overflow-hidden`}>
@@ -1421,10 +1422,10 @@ function GrantsSection({ onLogout, refreshKey }: { onLogout: () => void; refresh
             <div key={g.key} className="flex items-center gap-4 px-5 py-3.5">
               <div className="flex-1 min-w-0 space-y-0.5">
                 <div className="flex items-center gap-2 flex-wrap">
-                  <span className="text-sm font-medium text-[#1c2626] truncate">{g.buildingName}</span>
+                  <span className="text-sm font-medium text-ds-ink truncate">{g.buildingName}</span>
                   <StatusBadge status={g.status} />
                 </div>
-                <p className="text-xs text-[#1c2626]/40 truncate">
+                <p className="text-xs text-ds-ink/40 truncate">
                   {g.guestEmail ? `${g.guestEmail} · ` : ""}
                   {fmt(g.validFrom)} → {fmt(g.validUntil)}
                 </p>
@@ -1433,7 +1434,7 @@ function GrantsSection({ onLogout, refreshKey }: { onLogout: () => void; refresh
                 <button
                   onClick={() => handleRevoke(g)}
                   disabled={revoking === g.key}
-                  className="shrink-0 rounded-lg border border-red-200 px-3 py-1.5 text-xs text-red-600 hover:bg-red-50 disabled:opacity-40 transition"
+                  className="shrink-0 rounded-full border border-red-200 px-3 py-1.5 text-xs text-red-600 hover:bg-red-50 disabled:opacity-40 transition"
                 >
                   {revoking === g.key ? "…" : "Révoquer"}
                 </button>
@@ -1447,24 +1448,43 @@ function GrantsSection({ onLogout, refreshKey }: { onLogout: () => void; refresh
 }
 
 /* ─── Guide d'utilisation (admins) ───────────────────────────────────────── */
-function GuideSection({ title, children }: { title: string; children: React.ReactNode }) {
+function GuideSection({ n, title, children }: { n: number; title: string; children: React.ReactNode }) {
   return (
-    <details className="group rounded-xl border border-black/10 bg-white">
-      <summary className="cursor-pointer select-none list-none px-4 py-3 text-sm font-medium text-[#1c2626] flex items-center justify-between">
-        {title}
-        <ChevronDown className="h-4 w-4 text-[#1c2626]/40 transition group-open:rotate-180" />
-      </summary>
-      <div className="px-4 pb-4 text-sm text-[#1c2626]/75 space-y-2 leading-relaxed">{children}</div>
-    </details>
+    <section id={`guide-${n}`} className="mb-12 scroll-mt-6">
+      <h2 className="mb-4 flex items-baseline gap-2.5 text-2xl font-bold leading-tight tracking-tight text-ds-ink">
+        <span>{n}.</span>
+        <span>{title}</span>
+      </h2>
+      <div className="space-y-2 text-base leading-relaxed text-ds-ink [&_ol]:space-y-2 [&_ul]:space-y-2 [&_li]:leading-relaxed">{children}</div>
+    </section>
   );
 }
 
+const GUIDE_TITLES = ["Créer un welcome book", "Remplir le contenu", "Vérifier avant d'envoyer", "Partager avec les voyageurs", "Publication et déploiement", "Modifier, dupliquer, supprimer"];
+
 function AdminGuide() {
   return (
-    <section className="space-y-3">
-      <h2 className="text-xs font-medium text-[#1c2626]/40 uppercase tracking-widest">Guide d'utilisation</h2>
-      <div className="space-y-2">
-        <GuideSection title="1. Créer un welcome book">
+    <div>
+      <div className="border-b border-ds-line pb-10 pt-4">
+        <h1 className="text-5xl font-bold leading-none tracking-tight text-ds-ink md:text-6xl">Mode d'emploi</h1>
+        <p className="mt-6 max-w-[64ch] text-lg leading-relaxed text-ds-muted">Créer, remplir, vérifier et partager un welcome book.</p>
+      </div>
+      <div className="grid gap-10 pt-10 md:grid-cols-[260px_minmax(0,1fr)]">
+        <nav aria-label="Sommaire" className="md:sticky md:top-6 md:self-start">
+          <p className="mb-3 text-[17px] font-bold text-ds-accent">Sommaire</p>
+          <ul className="space-y-1 text-[15px] font-medium">
+            {GUIDE_TITLES.map((t, i) => (
+              <li key={t}>
+                <a href={`#guide-${i + 1}`} onClick={(e) => { e.preventDefault(); document.getElementById(`guide-${i + 1}`)?.scrollIntoView({ behavior: "smooth", block: "start" }); }} className="flex gap-2 py-1.5 text-ds-ink hover:text-ds-accent">
+                  <span className="font-bold text-ds-accent">{i + 1}.</span>
+                  <span>{t}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+        <div>
+        <GuideSection n={1} title="Créer un welcome book">
           <ol className="list-decimal pl-5 space-y-1.5">
             <li>Cliquez sur <b>Nouveau logement</b> (ou sur <b>Dupliquer</b> depuis un logement existant : tout son contenu est copié).</li>
             <li>Onglet <b>Infos de base</b> : nom public, <b>slug</b> (identifiant de l'URL, en minuscules, chiffres et tirets, par ex. <i>haussmann-mogador</i>), adresse, WiFi, couleurs et photo de fond. Choisissez le slug avant d'envoyer le lien aux voyageurs : s'il change, l'ancien lien ne marche plus.</li>
@@ -1472,7 +1492,7 @@ function AdminGuide() {
             <li>Cliquez sur <b>Enregistrer</b> en haut à droite.</li>
           </ol>
         </GuideSection>
-        <GuideSection title="2. Remplir le contenu">
+        <GuideSection n={2} title="Remplir le contenu">
           <ul className="list-disc pl-5 space-y-1.5">
             <li>Saisissez uniquement le <b>français</b> : l'anglais est traduit automatiquement à l'enregistrement.</li>
             <li>Les flèches <b>↑ ↓</b> de chaque bloc changent leur ordre d'affichage.</li>
@@ -1481,33 +1501,34 @@ function AdminGuide() {
             <li>Pour les <b>Services</b>, choisissez l'icône dans la liste déroulante.</li>
           </ul>
         </GuideSection>
-        <GuideSection title="3. Vérifier avant d'envoyer">
+        <GuideSection n={3} title="Vérifier avant d'envoyer">
           <ul className="list-disc pl-5 space-y-1.5">
             <li>Cliquez sur <b>Voir</b> (liste des logements) ou <b>Prévisualiser</b> (dans l'éditeur) pour ouvrir le welcome book comme le voit un voyageur.</li>
             <li>Relisez les codes d'accès, le WiFi et les horaires d'arrivée et de départ.</li>
           </ul>
         </GuideSection>
-        <GuideSection title="4. Partager avec les voyageurs">
+        <GuideSection n={4} title="Partager avec les voyageurs">
           <ul className="list-disc pl-5 space-y-1.5">
             <li>Copiez l'URL du logement (sous son nom) ou téléchargez son <b>QR code</b> à imprimer.</li>
             <li>Ne diffusez ce lien qu'aux voyageurs du logement.</li>
           </ul>
         </GuideSection>
-        <GuideSection title="5. Publication et déploiement">
+        <GuideSection n={5} title="Publication et déploiement">
           <ul className="list-disc pl-5 space-y-1.5">
             <li><b>Vos modifications de contenu</b> (textes, codes, photos…) : cliquez sur <b>Enregistrer</b>. Elles sont en ligne tout de suite, il n'y a rien d'autre à faire.</li>
             {/* <li>Le bouton <b>Déployer</b> (en bas de cette page) ne sert que lorsque l'équipe technique vous indique qu'une mise à jour de l'application est prête.</li> */}
           </ul>
         </GuideSection>
-        <GuideSection title="6. Modifier, dupliquer, supprimer">
+        <GuideSection n={6} title="Modifier, dupliquer, supprimer">
           <ul className="list-disc pl-5 space-y-1.5">
             <li><b>Modifier</b> : ouvre l'éditeur. Le slug peut être changé : l'ancien lien cesse alors de fonctionner.</li>
             <li><b>Dupliquer</b> : crée une copie sous un nouveau nom et un nouveau slug. Vérifiez les codes d'accès de la copie.</li>
             <li><b>Supprimer</b> : définitif, après confirmation.</li>
           </ul>
         </GuideSection>
+        </div>
       </div>
-    </section>
+    </div>
   );
 }
 
@@ -1569,34 +1590,34 @@ function AccessModal({
       <div className={`w-full max-w-md ${card} p-6 space-y-5`}>
         <div className="flex items-center justify-between">
           <div>
-            <h2 className="text-base font-semibold text-[#1c2626]">Créer un accès</h2>
-            <p className="text-sm text-[#1c2626]/50">{building.name}</p>
+            <h2 className="text-base font-semibold text-ds-ink">Créer un accès</h2>
+            <p className="text-sm text-ds-ink/50">{building.name}</p>
           </div>
           <button onClick={onClose} className="flex h-8 w-8 items-center justify-center rounded-full bg-black/8 hover:bg-black/12 transition">
-            <X className="h-4 w-4 text-[#1c2626]" />
+            <X className="h-4 w-4 text-ds-ink" />
           </button>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-1.5">
-            <label className="text-sm font-medium text-[#1c2626]">Durée (jours)</label>
-            <input type="number" min={1} value={days} onChange={(e) => setDays(e.target.value)} required className="w-full rounded-xl border border-black/15 bg-[#f5f2ed] px-4 py-2.5 text-sm text-[#1c2626] focus:outline-none focus:ring-2 focus:ring-[#1c2626]/20" />
+            <label className="text-sm font-medium text-ds-ink">Durée (jours)</label>
+            <input type="number" min={1} value={days} onChange={(e) => setDays(e.target.value)} required className="w-full rounded-none border border-ds-line bg-ds-seg px-4 py-2.5 text-sm text-ds-ink focus:outline-none focus:ring-2 focus:ring-ds-ink/20" />
           </div>
           <div className="space-y-1.5">
-            <label className="text-sm font-medium text-[#1c2626]">Email du voyageur <span className="text-[#1c2626]/40">(optionnel)</span></label>
-            <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="voyageur@exemple.com" className="w-full rounded-xl border border-black/15 bg-[#f5f2ed] px-4 py-2.5 text-sm text-[#1c2626] placeholder:text-[#1c2626]/30 focus:outline-none focus:ring-2 focus:ring-[#1c2626]/20" />
+            <label className="text-sm font-medium text-ds-ink">Email du voyageur <span className="text-ds-ink/40">(optionnel)</span></label>
+            <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="voyageur@exemple.com" className="w-full rounded-none border border-ds-line bg-ds-seg px-4 py-2.5 text-sm text-ds-ink placeholder:text-ds-ink/30 focus:outline-none focus:ring-2 focus:ring-ds-ink/20" />
           </div>
-          <button type="submit" disabled={loading} className="w-full rounded-xl bg-[#1c2626] py-2.5 text-sm font-medium text-white transition hover:bg-[#1c2626]/85 disabled:opacity-40">
+          <button type="submit" disabled={loading} className="w-full rounded-full bg-ds-accent py-2.5 text-sm font-medium text-white transition hover:bg-ds-soft disabled:opacity-40">
             {loading ? "Création…" : "Générer le lien"}
           </button>
         </form>
 
         {link && (
-          <div className="rounded-xl border border-black/10 bg-[#f5f2ed] p-4 space-y-2">
-            <p className="text-xs font-medium text-[#1c2626]/50 uppercase tracking-wide">Lien d'accès</p>
+          <div className="rounded-none border border-ds-line bg-ds-seg p-4 space-y-2">
+            <p className="text-xs font-medium text-ds-ink/50 uppercase tracking-wide">Lien d'accès</p>
             <div className="flex gap-2 items-center">
-              <input readOnly value={link} onFocus={(e) => e.currentTarget.select()} className="flex-1 min-w-0 rounded-lg bg-white border border-black/10 px-3 py-2 text-xs text-[#1c2626] focus:outline-none" />
-              <button onClick={handleCopy} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#1c2626] text-white hover:bg-[#1c2626]/85 transition">
+              <input readOnly value={link} onFocus={(e) => e.currentTarget.select()} className="flex-1 min-w-0 rounded-full bg-white border border-ds-line px-3 py-2 text-xs text-ds-ink focus:outline-none" />
+              <button onClick={handleCopy} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-ds-accent text-white hover:bg-ds-soft transition">
                 {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
               </button>
             </div>
@@ -1617,8 +1638,8 @@ function CopyUrl({ url }: { url: string }) {
   };
   return (
     <button onClick={handleCopy} className="group flex items-center gap-1.5 mt-0.5 text-left">
-      <span className="text-xs text-[#1c2626]/40 truncate group-hover:text-[#1c2626]/70 transition">{url}</span>
-      <span className="text-[10px] text-[#1c2626]/30 group-hover:text-[#1c2626]/60 transition shrink-0">
+      <span className="text-xs text-ds-ink/40 truncate group-hover:text-ds-ink/70 transition">{url}</span>
+      <span className="text-[10px] text-ds-ink/30 group-hover:text-ds-ink/60 transition shrink-0">
         {copied ? "✓ Copié" : "Copier"}
       </span>
     </button>
@@ -1690,23 +1711,23 @@ function GuestEmailsScreen({ header, onBack, onLogout }: { header: React.ReactNo
     toast.success("Email supprimé.");
   };
 
-  const btn = "flex items-center gap-2 rounded-xl border border-black/15 bg-white px-3.5 py-2 text-sm text-[#1c2626] hover:bg-black/4 transition disabled:opacity-40";
+  const btn = "flex items-center gap-2 rounded-full bg-ds-seg px-4 py-2 text-sm font-semibold text-ds-ink hover:bg-ds-hover transition disabled:opacity-40";
   return (
     <div className={`min-h-screen w-full ${cream}`}>
       {header}
       <main className="mx-auto max-w-5xl px-6 py-10 space-y-6">
-        <button onClick={onBack} className="flex items-center gap-1 text-sm text-[#1c2626]/60 hover:text-[#1c2626] transition">
-          <ChevronLeft className="h-4 w-4" /> Retour
+        <button onClick={onBack} aria-label="Retour" title="Retour" className="flex h-10 w-10 items-center justify-center rounded-full bg-ds-seg text-ds-ink transition hover:bg-ds-hover">
+          <ChevronLeft className="h-4 w-4" />
         </button>
         <div>
-          <h1 className="text-2xl font-semibold text-[#1c2626]">Emails voyageurs</h1>
-          <p className="text-sm text-[#1c2626]/50 mt-0.5">Emails laissés sur l'écran de première connexion, du plus récent au plus ancien. N'envoyez des offres qu'aux voyageurs marqués « Offres acceptées » ; les autres ont donné leur email pour leur séjour uniquement.</p>
+          <h1 className="text-4xl font-bold leading-tight tracking-tight text-ds-ink md:text-5xl">Emails voyageurs</h1>
+          <p className="text-sm text-ds-ink/50 mt-0.5">Emails laissés sur l'écran de première connexion, du plus récent au plus ancien. N'envoyez des offres qu'aux voyageurs marqués « Offres acceptées » ; les autres ont donné leur email pour leur séjour uniquement.</p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
           {/* Menu maison plutôt que le <select> natif : largeur maîtrisée, flèche à distance du bord. */}
           <Select value={building} onValueChange={setBuilding}>
-            <SelectTrigger className="h-auto w-[280px] max-w-full rounded-xl border-black/15 bg-white px-3.5 py-2 text-sm text-[#1c2626]">
+            <SelectTrigger className="h-auto w-[280px] max-w-full rounded-none border-ds-line bg-white px-3.5 py-2 text-sm text-ds-ink">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -1716,7 +1737,7 @@ function GuestEmailsScreen({ header, onBack, onLogout }: { header: React.ReactNo
               ))}
             </SelectContent>
           </Select>
-          <label className="flex items-center gap-2 text-sm text-[#1c2626]/70 cursor-pointer">
+          <label className="flex items-center gap-2 text-sm text-ds-ink/70 cursor-pointer">
             <input type="checkbox" checked={offersOnly} onChange={(e) => setOffersOnly(e.target.checked)} />
             Offres acceptées uniquement ({rows.filter((r) => r.marketing).length})
           </label>
@@ -1730,18 +1751,18 @@ function GuestEmailsScreen({ header, onBack, onLogout }: { header: React.ReactNo
           <div className="space-y-2">{[1, 2, 3].map((i) => <div key={i} className={`${card} h-14 animate-pulse`} />)}</div>
         ) : shown.length === 0 ? (
           <div className={`${card} px-6 py-10 text-center`}>
-            <p className="text-sm text-[#1c2626]/50">Aucun email enregistré pour le moment.</p>
+            <p className="text-sm text-ds-ink/50">Aucun email enregistré pour le moment.</p>
           </div>
         ) : (
           <div className={`${card} divide-y divide-black/8 overflow-hidden`}>
             {shown.map((r) => (
               <div key={r.key} className="flex items-center gap-4 px-5 py-3.5">
                 <div className="min-w-0 flex-1">
-                  <p className="flex items-center gap-2 text-sm font-medium text-[#1c2626]">
+                  <p className="flex items-center gap-2 text-sm font-medium text-ds-ink">
                     <span className="truncate">{r.email}</span>
                     {r.marketing && <span className="shrink-0 rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-medium text-emerald-700">Offres acceptées</span>}
                   </p>
-                  <p className="text-xs text-[#1c2626]/40 truncate">
+                  <p className="text-xs text-ds-ink/40 truncate">
                     {r.buildingName} · {new Date(r.createdAt).toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short" })}
                     {r.lang ? ` · ${r.lang === "en" ? "Anglais" : "Français"}` : ""}
                   </p>
@@ -1752,7 +1773,7 @@ function GuestEmailsScreen({ header, onBack, onLogout }: { header: React.ReactNo
                     onClick={() => copyOne(r.email)}
                     title="Copier l'email"
                     aria-label={`Copier ${r.email}`}
-                    className="flex h-7 w-7 items-center justify-center rounded-lg text-[#1c2626]/30 hover:text-[#1c2626] hover:bg-black/5 transition"
+                    className="flex h-7 w-7 items-center justify-center rounded-none text-ds-ink/30 hover:text-ds-ink hover:bg-black/5 transition"
                   >
                     <Copy className="h-3.5 w-3.5" />
                   </button>
@@ -1850,31 +1871,31 @@ function CheckinsScreen({ header, buildings, onBack, onLogout }: { header: React
     toast.success("Check-in supprimé.");
   };
 
-  const btn = "flex items-center gap-2 rounded-xl border border-black/15 bg-white px-3.5 py-2 text-sm text-[#1c2626] hover:bg-black/4 transition disabled:opacity-40";
+  const btn = "flex items-center gap-2 rounded-full bg-ds-seg px-4 py-2 text-sm font-semibold text-ds-ink hover:bg-ds-hover transition disabled:opacity-40";
   return (
     <div className={`min-h-screen w-full ${cream}`}>
       {header}
       <main className="mx-auto max-w-5xl px-6 py-10 space-y-6">
-        <button onClick={onBack} className="flex items-center gap-1 text-sm text-[#1c2626]/60 hover:text-[#1c2626] transition">
-          <ChevronLeft className="h-4 w-4" /> Retour
+        <button onClick={onBack} aria-label="Retour" title="Retour" className="flex h-10 w-10 items-center justify-center rounded-full bg-ds-seg text-ds-ink transition hover:bg-ds-hover">
+          <ChevronLeft className="h-4 w-4" />
         </button>
         <div>
-          <h1 className="text-2xl font-semibold text-[#1c2626]">Check-ins en ligne</h1>
-          <p className="text-sm text-[#1c2626]/50 mt-0.5">Formulaires remplis par les voyageurs avant leur arrivée, du plus récent au plus ancien.</p>
+          <h1 className="text-4xl font-bold leading-tight tracking-tight text-ds-ink md:text-5xl">Check-ins en ligne</h1>
+          <p className="text-sm text-ds-ink/50 mt-0.5">Formulaires remplis par les voyageurs avant leur arrivée, du plus récent au plus ancien.</p>
         </div>
 
         <div className={`${card} p-5 space-y-3`}>
-          <p className="text-sm font-semibold text-[#1c2626]">Lien à envoyer aux voyageurs</p>
-          <p className="text-xs text-[#1c2626]/50">Un seul lien pour tous les logements, à coller dans le message d'avant-arrivée. Le voyageur choisit son appartement et indique lui-même sa date et son heure d'arrivée.</p>
+          <p className="text-sm font-semibold text-ds-ink">Lien à envoyer aux voyageurs</p>
+          <p className="text-xs text-ds-ink/50">Un seul lien pour tous les logements, à coller dans le message d'avant-arrivée. Le voyageur choisit son appartement et indique lui-même sa date et son heure d'arrivée.</p>
           <div className="flex items-center gap-3">
-            <p className="min-w-0 flex-1 text-sm text-[#1c2626]/70 truncate">{window.location.origin}/check-in</p>
+            <p className="min-w-0 flex-1 text-sm text-ds-ink/70 truncate">{window.location.origin}/check-in</p>
             <button type="button" onClick={copyLink} className={btn}><Copy className="h-4 w-4" /> Copier le lien</button>
           </div>
         </div>
 
         <div className={`${card} p-5 space-y-2`}>
-          <label className="text-sm font-semibold text-[#1c2626]" htmlFor="notify-email">Adresse qui reçoit le récap</label>
-          <p className="text-xs text-[#1c2626]/50">Un email est envoyé à cette adresse dès qu'un voyageur finalise son check-in. Laissez vide pour ne pas recevoir de récap : les check-ins restent visibles ici.</p>
+          <label className="text-sm font-semibold text-ds-ink" htmlFor="notify-email">Adresse qui reçoit le récap</label>
+          <p className="text-xs text-ds-ink/50">Un email est envoyé à cette adresse dès qu'un voyageur finalise son check-in. Laissez vide pour ne pas recevoir de récap : les check-ins restent visibles ici.</p>
           <div className="flex flex-wrap items-center gap-2">
             <input
               id="notify-email" type="email" value={notifyEmail} onChange={(e) => setNotifyEmail(e.target.value)}
@@ -1889,7 +1910,7 @@ function CheckinsScreen({ header, buildings, onBack, onLogout }: { header: React
 
         <div className="flex flex-wrap items-center gap-2">
           <Select value={building} onValueChange={setBuilding}>
-            <SelectTrigger className="h-auto w-[280px] max-w-full rounded-xl border-black/15 bg-white px-3.5 py-2 text-sm text-[#1c2626]">
+            <SelectTrigger className="h-auto w-[280px] max-w-full rounded-none border-ds-line bg-white px-3.5 py-2 text-sm text-ds-ink">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -1909,23 +1930,23 @@ function CheckinsScreen({ header, buildings, onBack, onLogout }: { header: React
           <div className="space-y-2">{[1, 2, 3].map((i) => <div key={i} className={`${card} h-20 animate-pulse`} />)}</div>
         ) : shown.length === 0 ? (
           <div className={`${card} px-6 py-10 text-center`}>
-            <p className="text-sm text-[#1c2626]/50">Aucun check-in pour le moment.</p>
+            <p className="text-sm text-ds-ink/50">Aucun check-in pour le moment.</p>
           </div>
         ) : (
           <div className={`${card} divide-y divide-black/8 overflow-hidden`}>
             {shown.map((r) => (
               <div key={r.key} className="flex items-start gap-4 px-5 py-4">
                 <div className="min-w-0 flex-1 space-y-0.5">
-                  <p className="flex flex-wrap items-center gap-2 text-sm font-medium text-[#1c2626]">
+                  <p className="flex flex-wrap items-center gap-2 text-sm font-medium text-ds-ink">
                     <span>{r.firstName} {r.lastName}</span>
                     {r.marketing && <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-medium text-emerald-700">Offres acceptées</span>}
                   </p>
-                  <p className="text-sm text-[#1c2626]/80">Arrive le {dateFr(r.arrivalDate)} à {r.arrivalTime} · {r.buildingName}</p>
-                  <p className="text-xs text-[#1c2626]/50 break-words">
+                  <p className="text-sm text-ds-ink/80">Arrive le {dateFr(r.arrivalDate)} à {r.arrivalTime} · {r.buildingName}</p>
+                  <p className="text-xs text-ds-ink/50 break-words">
                     {r.email}{r.phone ? ` · ${r.phone}` : ""}{r.nationality ? ` · ${r.nationality}` : ""}
                   </p>
-                  {r.requests && <p className="text-sm text-[#1c2626]/70 whitespace-pre-line pt-1">« {r.requests} »</p>}
-                  <p className="text-xs text-[#1c2626]/40 pt-0.5">
+                  {r.requests && <p className="text-sm text-ds-ink/70 whitespace-pre-line pt-1">« {r.requests} »</p>}
+                  <p className="text-xs text-ds-ink/40 pt-0.5">
                     Envoyé le {new Date(r.createdAt).toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short" })}
                     {r.lang ? ` · ${r.lang === "en" ? "Anglais" : "Français"}` : ""}
                   </p>
@@ -1982,15 +2003,15 @@ function InventoriesScreen({ header, onBack, onLogout }: { header: React.ReactNo
     <div className={`min-h-screen w-full ${cream}`}>
       {header}
       <main className="mx-auto max-w-5xl px-6 py-10 space-y-6">
-        <button onClick={onBack} className="flex items-center gap-1 text-sm text-[#1c2626]/60 hover:text-[#1c2626] transition">
-          <ChevronLeft className="h-4 w-4" /> Retour
+        <button onClick={onBack} aria-label="Retour" title="Retour" className="flex h-10 w-10 items-center justify-center rounded-full bg-ds-seg text-ds-ink transition hover:bg-ds-hover">
+          <ChevronLeft className="h-4 w-4" />
         </button>
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h1 className="text-2xl font-semibold text-[#1c2626]">États des lieux</h1>
-            <p className="text-sm text-[#1c2626]/50 mt-0.5">Remplis par les clients à leur entrée et à leur sortie, du plus récent au plus ancien. Lecture seule.</p>
+            <h1 className="text-4xl font-bold leading-tight tracking-tight text-ds-ink md:text-5xl">États des lieux</h1>
+            <p className="text-sm text-ds-ink/50 mt-0.5">Remplis par les clients à leur entrée et à leur sortie, du plus récent au plus ancien. Lecture seule.</p>
           </div>
-          <button className="flex items-center gap-2 rounded-xl border border-black/15 bg-white px-3.5 py-2 text-sm text-[#1c2626] hover:bg-black/4 transition disabled:opacity-40" onClick={load} disabled={loading}>
+          <button className="flex items-center gap-2 rounded-full bg-ds-seg px-4 py-2 text-sm font-semibold text-ds-ink hover:bg-ds-hover transition disabled:opacity-40" onClick={load} disabled={loading}>
             <RefreshCw className="h-4 w-4" /> Actualiser
           </button>
         </div>
@@ -1999,7 +2020,7 @@ function InventoriesScreen({ header, onBack, onLogout }: { header: React.ReactNo
           <div className="space-y-2">{[1, 2].map((i) => <div key={i} className={`${card} h-24 animate-pulse`} />)}</div>
         ) : rows.length === 0 ? (
           <div className={`${card} px-6 py-10 text-center`}>
-            <p className="text-sm text-[#1c2626]/50">Aucun état des lieux pour le moment.</p>
+            <p className="text-sm text-ds-ink/50">Aucun état des lieux pour le moment.</p>
           </div>
         ) : (
           <div className="space-y-3">
@@ -2009,14 +2030,14 @@ function InventoriesScreen({ header, onBack, onLogout }: { header: React.ReactNo
                 <div key={r.key} className={`${card} p-5 space-y-3`}>
                   <div className="flex items-start gap-3">
                     <div className="min-w-0 flex-1 space-y-0.5">
-                      <p className="flex flex-wrap items-center gap-2 text-sm font-medium text-[#1c2626]">
+                      <p className="flex flex-wrap items-center gap-2 text-sm font-medium text-ds-ink">
                         <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${r.kind === "entree" ? "bg-sky-50 text-sky-700" : "bg-amber-50 text-amber-700"}`}>
                           {r.kind === "entree" ? "Entrée" : "Sortie"}
                         </span>
                         <span>{r.name}</span>
-                        <span className="font-normal text-[#1c2626]/60">· {dateFr(r.eventDate)} · {r.buildingName}</span>
+                        <span className="font-normal text-ds-ink/60">· {dateFr(r.eventDate)} · {r.buildingName}</span>
                       </p>
-                      <p className="text-xs text-[#1c2626]/40">
+                      <p className="text-xs text-ds-ink/40">
                         Envoyé le {new Date(r.createdAt).toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short" })}
                         {r.checks.length > 0 && ` · ${r.checks.length - missing.length} / ${r.checks.length} points cochés`}
                       </p>
@@ -2027,7 +2048,7 @@ function InventoriesScreen({ header, onBack, onLogout }: { header: React.ReactNo
                   {r.checks.length > 0 && (
                     <ul className="grid gap-x-6 gap-y-1 sm:grid-cols-2 text-sm">
                       {r.checks.map((c, i) => (
-                        <li key={i} className={`flex items-start gap-2 ${c.ok ? "text-[#1c2626]/80" : "text-red-700"}`}>
+                        <li key={i} className={`flex items-start gap-2 ${c.ok ? "text-ds-ink/80" : "text-red-700"}`}>
                           <span aria-hidden="true">{c.ok ? "✓" : "✗"}</span>
                           <span>{c.label}{!c.ok && <span className="sr-only"> (non coché)</span>}</span>
                         </li>
@@ -2035,12 +2056,12 @@ function InventoriesScreen({ header, onBack, onLogout }: { header: React.ReactNo
                     </ul>
                   )}
 
-                  {r.comment && <p className="text-sm text-[#1c2626]/70 whitespace-pre-line">« {r.comment} »</p>}
+                  {r.comment && <p className="text-sm text-ds-ink/70 whitespace-pre-line">« {r.comment} »</p>}
 
                   {r.photoCount > 0 && (
                     <div className="flex flex-wrap gap-2 pt-1">
                       {Array.from({ length: r.photoCount }, (_, i) => (
-                        <a key={i} href={photoUrl(r.key, i)} target="_blank" rel="noreferrer" className="block h-24 w-24 overflow-hidden rounded-lg border border-black/10">
+                        <a key={i} href={photoUrl(r.key, i)} target="_blank" rel="noreferrer" className="block h-24 w-24 overflow-hidden rounded-none border border-ds-line">
                           <img src={photoUrl(r.key, i)} alt={`Photo ${i + 1}`} loading="lazy" className="h-full w-full object-cover" />
                         </a>
                       ))}
@@ -2058,6 +2079,7 @@ function InventoriesScreen({ header, onBack, onLogout }: { header: React.ReactNo
 
 /* ─── Dashboard ──────────────────────────────────────────────────────────── */
 type DashboardView =
+  | { screen: "guide" }
   | { screen: "dashboard" }
   | { screen: "emails" }
   | { screen: "checkins" }
@@ -2070,6 +2092,8 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
   const [loadingBuildings, setLoadingBuildings] = useState(true);
   const [view, setView] = useState<DashboardView>({ screen: "dashboard" });
   const [editData, setEditData] = useState<BuildingData | null>(null);
+  // Logement dont la suppression attend la confirmation (fenêtre modale).
+  const [toDelete, setToDelete] = useState<BuildingOption | null>(null);
   const [deployState, setDeployState] = useState<"idle" | "loading" | "ok" | "error" | "unconfigured">("idle");
 
   const handleDeploy = async () => {
@@ -2158,7 +2182,6 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
   };
 
   const handleDelete = async (slug: string) => {
-    if (!confirm(`Supprimer le logement « ${slug} » ? Cette action est irréversible.`)) return;
     const res = await fetch(`/api/building-admin?slug=${encodeURIComponent(slug)}`, { method: "DELETE", credentials: "include" });
     if (res.status === 401) { toast.error("Session expirée, reconnectez-vous."); onLogout(); return; }
     if (!res.ok) { toast.error("Erreur lors de la suppression."); return; }
@@ -2215,19 +2238,35 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
   };
 
   // Bandeau commun au tableau de bord et à la page des emails.
+  const navBtn = (active: boolean) =>
+    `border-b-[2.5px] px-0.5 pb-1.5 pt-1 text-[15px] font-semibold transition ${active ? "border-ds-ink text-ds-ink" : "border-transparent text-ds-ink hover:border-ds-ink/30"}`;
   const header = (
-    <header className="border-b border-black/8 bg-white px-6 py-4">
-      <div className="mx-auto max-w-5xl flex items-center justify-between">
-        <BrandLogo height={24} tone="dark" />
-        <div className="flex items-center gap-4">
-          <span className="text-sm text-[#1c2626]/50">Espace admin</span>
-          <button onClick={handleLogout} className="flex items-center gap-1.5 text-sm text-[#1c2626]/60 hover:text-[#1c2626] transition">
+    <header className="border-b border-ds-line bg-white px-6 py-5">
+      <div className="mx-auto grid max-w-5xl grid-cols-[auto_1fr_auto] items-center gap-4 md:grid-cols-[1fr_auto_1fr]">
+        <div className="shrink-0"><BrandLogo height={24} tone="dark" /></div>
+        <nav className="flex justify-center gap-4 md:gap-6" aria-label="Pages">
+          <button type="button" className={navBtn(view.screen !== "guide")} onClick={() => setView({ screen: "dashboard" })}>Welcome books</button>
+          <button type="button" className={navBtn(view.screen === "guide")} onClick={() => setView({ screen: "guide" })}>Mode d'emploi</button>
+        </nav>
+        <div className="flex items-center justify-end gap-4">
+          <button onClick={handleLogout} className="flex items-center gap-1.5 text-sm text-ds-ink/60 hover:text-ds-ink transition">
             <LogOut className="h-4 w-4" /> Déconnexion
           </button>
         </div>
       </div>
     </header>
   );
+
+  if (view.screen === "guide") {
+    return (
+      <div className={`min-h-screen w-full ${cream}`}>
+        {header}
+        <main className="mx-auto max-w-5xl px-6 py-12">
+          <AdminGuide />
+        </main>
+      </div>
+    );
+  }
 
   if (view.screen === "checkins") {
     return <CheckinsScreen header={header} buildings={buildings} onBack={() => setView({ screen: "dashboard" })} onLogout={onLogout} />;
@@ -2269,16 +2308,16 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
     <div className={`min-h-screen w-full ${cream}`}>
       {header}
 
-      <main className="mx-auto max-w-5xl px-6 py-10 space-y-8">
-        <section className="space-y-4">
-          <div className="flex items-center justify-between">
+      <main className="mx-auto max-w-5xl px-6 py-12 space-y-12">
+        <section className="space-y-8">
+          <div className="flex flex-wrap items-end justify-between gap-6">
             <div>
-              <h1 className="text-2xl font-semibold text-[#1c2626]">Welcome books</h1>
+              <h1 className="text-5xl font-bold leading-none tracking-tight text-ds-ink md:text-6xl">Welcome books</h1>
             </div>
             <div className="flex items-center gap-2">
               {!IS_MEETING && (
                 <button
-                  className="flex items-center gap-2 rounded-xl border border-black/15 bg-white px-4 py-2.5 text-sm font-medium text-[#1c2626] hover:bg-black/4 transition"
+                  className="flex items-center gap-2 rounded-full bg-ds-seg px-5 py-2.5 text-sm font-semibold text-ds-ink hover:bg-ds-hover transition"
                   onClick={() => setView({ screen: "checkins" })}
                 >
                   <ClipboardCheck className="h-4 w-4" /> Check-ins
@@ -2286,7 +2325,7 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
               )}
               {IS_MEETING && (
                 <button
-                  className="flex items-center gap-2 rounded-xl border border-black/15 bg-white px-4 py-2.5 text-sm font-medium text-[#1c2626] hover:bg-black/4 transition"
+                  className="flex items-center gap-2 rounded-full bg-ds-seg px-5 py-2.5 text-sm font-semibold text-ds-ink hover:bg-ds-hover transition"
                   onClick={() => setView({ screen: "inventories" })}
                 >
                   <ClipboardCheck className="h-4 w-4" /> États des lieux
@@ -2294,14 +2333,14 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
               )}
               {!IS_MEETING && (
                 <button
-                  className="flex items-center gap-2 rounded-xl border border-black/15 bg-white px-4 py-2.5 text-sm font-medium text-[#1c2626] hover:bg-black/4 transition"
+                  className="flex items-center gap-2 rounded-full bg-ds-seg px-5 py-2.5 text-sm font-semibold text-ds-ink hover:bg-ds-hover transition"
                   onClick={() => setView({ screen: "emails" })}
                 >
                   <Mail className="h-4 w-4" /> Emails voyageurs
                 </button>
               )}
               <button
-                className="flex items-center gap-2 rounded-xl bg-[#1c2626] px-4 py-2.5 text-sm font-medium text-white hover:bg-[#1c2626]/85 transition"
+                className="flex items-center gap-2 rounded-full bg-ds-accent px-5 py-2.5 text-sm font-semibold text-white hover:bg-ds-soft transition"
                 onClick={() => setView({ screen: "new" })}
               >
                 <Plus className="h-4 w-4" /> Nouveau logement
@@ -2315,50 +2354,58 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
             </div>
           ) : buildings.length === 0 ? (
             <div className={`${card} px-6 py-10 text-center`}>
-              <p className="text-sm text-[#1c2626]/50">Aucun logement configuré.</p>
-              <button onClick={() => setView({ screen: "new" })} className="mt-3 text-sm text-[#1c2626] underline underline-offset-2">
+              <p className="text-sm text-ds-ink/50">Aucun logement configuré.</p>
+              <button onClick={() => setView({ screen: "new" })} className="mt-3 text-sm text-ds-ink underline underline-offset-2">
                 Créer votre premier welcome book
               </button>
             </div>
           ) : (
-            <div className="space-y-3">
+            <div>
+              {/* Liste façon design system : une ligne par logement (QR + nom + lien | actions). */}
               {buildings.map((b) => (
-                <div key={b.id} className={`${card} px-5 py-4`}>
-                  <div className="flex items-center justify-between gap-4">
-                    <div className="min-w-0 flex-1">
-                      <p className="font-medium text-[#1c2626] truncate">{b.name}</p>
+                <div key={b.id} className="grid gap-6 border-b border-ds-line py-8 md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] md:items-center">
+                  <div className="flex min-w-0 items-center gap-6">
+                    {/* Au survol (toujours visible sur téléphone), l'icône de téléchargement du QR code. */}
+                    <button
+                      type="button"
+                      onClick={() => handleDownloadQr(b.id, b.name)}
+                      title="Télécharger le QR code"
+                      aria-label={`Télécharger le QR code de ${b.name}`}
+                      className="group relative h-24 w-24 shrink-0 overflow-hidden rounded-lg border border-ds-line"
+                    >
+                      <img src={qrSrc(b.id)} alt={`QR ${b.name}`} className="h-full w-full p-1" />
+                      <span className="absolute inset-0 flex items-center justify-center bg-ds-ink/55 opacity-100 transition md:opacity-0 md:group-hover:opacity-100 md:group-focus-visible:opacity-100">
+                        <Download className="h-7 w-7 text-white" strokeWidth={2} />
+                      </span>
+                    </button>
+                    <div className="min-w-0 space-y-1">
+                      <p className="truncate text-2xl font-bold leading-tight tracking-tight text-ds-ink">{b.name}</p>
                       <CopyUrl url={buildingUrl(b.id)} />
                     </div>
-                    <div className="flex items-center gap-2 shrink-0">
-                      <button onClick={() => handleEditClick(b)} className="flex items-center gap-1.5 rounded-lg border border-black/15 bg-white px-3 py-2 text-sm text-[#1c2626] hover:bg-black/4 transition">
+                  </div>
+                  <div className="space-y-3">
+                    <div className="flex flex-wrap items-center gap-2 md:justify-end">
+                      <button onClick={() => handleEditClick(b)} className="flex items-center gap-1.5 rounded-full bg-ds-accent px-5 py-2.5 text-sm font-semibold text-white hover:bg-ds-soft transition">
                         Modifier
                       </button>
-                      <a href={`/${b.id}/home`} target="_blank" rel="noreferrer" className="flex items-center gap-1.5 rounded-lg border border-black/15 bg-white px-3 py-2 text-sm text-[#1c2626] hover:bg-black/4 transition">
+                      <a href={`/${b.id}/home`} target="_blank" rel="noreferrer" className="flex items-center gap-1.5 rounded-full bg-ds-seg px-4 py-2 text-sm font-semibold text-ds-ink hover:bg-ds-hover transition">
                         <Eye className="h-3.5 w-3.5" /> Voir
                       </a>
                       <button
                         onClick={() => handleDuplicate(b)}
                         title="Dupliquer ce logement et son contenu"
-                        className="flex items-center gap-1.5 rounded-lg border border-black/15 bg-white px-3 py-2 text-sm text-[#1c2626] hover:bg-black/4 transition"
+                        aria-label={`Dupliquer le logement ${b.name}`}
+                        className="flex h-10 w-10 items-center justify-center rounded-full bg-ds-seg text-ds-ink transition hover:bg-ds-hover"
                       >
-                        <Copy className="h-3.5 w-3.5" /> Dupliquer
+                        <Copy className="h-4 w-4" />
                       </button>
                       <button
-                        onClick={() => handleDelete(b.id)}
+                        onClick={() => setToDelete(b)}
                         title="Supprimer ce logement"
-                        className="flex items-center gap-1.5 rounded-lg border border-red-200 bg-white px-3 py-2 text-sm text-red-600 hover:bg-red-50 transition"
+                        aria-label={`Supprimer le logement ${b.name}`}
+                        className="flex h-10 w-10 items-center justify-center rounded-full bg-red-50 text-red-600 transition hover:bg-red-100"
                       >
-                        <Trash2 className="h-3.5 w-3.5" /> Supprimer
-                      </button>
-                    </div>
-                  </div>
-                  {/* QR Code */}
-                  <div className="mt-4 flex items-center gap-5 pt-4 border-t border-black/6">
-                    <img src={qrSrc(b.id)} alt={`QR ${b.name}`} className="h-24 w-24 rounded-lg border border-black/8" />
-                    <div className="space-y-2">
-                      <p className="text-xs text-[#1c2626]/50">QR code à imprimer pour les voyageurs</p>
-                      <button onClick={() => handleDownloadQr(b.id, b.name)} className="flex items-center gap-1.5 rounded-lg border border-black/15 bg-white px-3 py-1.5 text-xs text-[#1c2626] hover:bg-black/4 transition">
-                        ↓ Télécharger le QR code
+                        <Trash2 className="h-4 w-4" />
                       </button>
                     </div>
                   </div>
@@ -2368,25 +2415,48 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
           )}
         </section>
 
-        <AdminGuide />
+        <AlertDialog open={!!toDelete} onOpenChange={(open) => !open && setToDelete(null)}>
+          <AlertDialogContent className="admin-ds font-ds max-w-md rounded-3xl border-ds-line bg-white p-8 text-ds-ink shadow-xl sm:rounded-3xl">
+            <AlertDialogTitle className="text-2xl font-bold leading-tight tracking-tight">Supprimer ce logement ?</AlertDialogTitle>
+            <AlertDialogDescription className="text-base leading-relaxed text-ds-muted">
+              « {toDelete?.name} » et tout son contenu seront supprimés définitivement. Le lien et le QR code ne fonctionneront plus. Cette action est irréversible.
+            </AlertDialogDescription>
+            <div className="mt-2 flex flex-wrap justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setToDelete(null)}
+                className="rounded-full bg-ds-seg px-5 py-2.5 text-sm font-semibold text-ds-ink transition hover:bg-ds-hover"
+              >
+                Annuler
+              </button>
+              <button
+                type="button"
+                onClick={() => { const b = toDelete; setToDelete(null); if (b) handleDelete(b.id); }}
+                className="rounded-full bg-red-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-red-700"
+              >
+                Supprimer
+              </button>
+            </div>
+          </AlertDialogContent>
+        </AlertDialog>
 
         {/* Maintenance */}
         <section className="space-y-3">
           {/* Bloc Déployer masqué — conserver pour usage futur si besoin de déclencher un build Netlify
-          <h2 className="text-xs font-medium text-[#1c2626]/40 uppercase tracking-widest">Maintenance</h2>
+          <h2 className="text-xs font-medium text-ds-ink/40 uppercase tracking-widest">Maintenance</h2>
           <div className={`${card} px-5 py-4 flex items-center justify-between gap-4`}>
             <div>
-              <p className="text-sm font-medium text-[#1c2626]">Redéployer le site</p>
-              <p className="text-xs text-[#1c2626]/50 mt-0.5">
+              <p className="text-sm font-medium text-ds-ink">Redéployer le site</p>
+              <p className="text-xs text-ds-ink/50 mt-0.5">
                 Le contenu des welcome books est mis à jour instantanément — ce bouton sert uniquement pour déployer des mises à jour du code.
               </p>
             </div>
             <button
               onClick={handleDeploy}
               disabled={deployState === "loading"}
-              className="shrink-0 flex items-center gap-2 rounded-xl border border-black/15 bg-white px-4 py-2 text-sm text-[#1c2626] hover:bg-black/4 disabled:opacity-40 transition"
+              className="shrink-0 flex items-center gap-2 rounded-full bg-ds-seg px-4 py-2 text-sm font-semibold text-ds-ink hover:bg-ds-hover transition disabled:opacity-40"
             >
-              {deployState === "loading" && <span className="inline-block h-3.5 w-3.5 rounded-full border-2 border-[#1c2626]/30 border-t-[#1c2626] animate-spin" />}
+              {deployState === "loading" && <span className="inline-block h-3.5 w-3.5 rounded-full border-2 border-ds-ink/30 border-t-ds-ink animate-spin" />}
               {deployState === "ok" ? "✓ Lancé !" : deployState === "error" ? "✗ Erreur" : deployState === "unconfigured" ? "⚠ Hook non configuré" : deployState === "loading" ? "Déploiement…" : "🚀 Déployer"}
             </button>
           </div>
@@ -2435,15 +2505,15 @@ function LoginForm({ onSuccess }: { onSuccess: () => void }) {
       </div>
       <form onSubmit={handleSubmit} className={`w-full max-w-sm ${card} p-7 space-y-5`}>
         <div className="space-y-1">
-          <h1 className="text-xl font-semibold text-[#1c2626]">Espace admin</h1>
-          <p className="text-sm text-[#1c2626]/50">Connectez-vous pour gérer vos welcome books.</p>
+          <h1 className="text-xl font-semibold text-ds-ink">Espace admin</h1>
+          <p className="text-sm text-ds-ink/50">Connectez-vous pour gérer vos welcome books.</p>
         </div>
         <div className="space-y-1.5">
-          <label htmlFor="admin-password" className="text-sm font-medium text-[#1c2626]">Mot de passe</label>
-          <input id="admin-password" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} autoFocus required className="w-full rounded-xl border border-black/15 bg-white px-4 py-2.5 text-sm text-[#1c2626] placeholder:text-[#1c2626]/30 focus:outline-none focus:ring-2 focus:ring-[#1c2626]/20" />
+          <label htmlFor="admin-password" className="text-sm font-medium text-ds-ink">Mot de passe</label>
+          <input id="admin-password" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} autoFocus required className="w-full rounded-none border border-ds-line bg-white px-4 py-2.5 text-sm text-ds-ink placeholder:text-ds-ink/30 focus:outline-none focus:ring-2 focus:ring-ds-ink/20" />
         </div>
         {error && <p className="text-sm text-red-600">{error}</p>}
-        <button type="submit" disabled={loading || !password} className="w-full rounded-xl bg-[#1c2626] py-2.5 text-sm font-medium text-white transition hover:bg-[#1c2626]/85 disabled:opacity-40">
+        <button type="submit" disabled={loading || !password} className="w-full rounded-full bg-ds-accent py-2.5 text-sm font-medium text-white transition hover:bg-ds-soft disabled:opacity-40">
           {loading ? "Connexion…" : "Se connecter"}
         </button>
       </form>
@@ -2472,6 +2542,20 @@ export default function Admin() {
     return () => { cancelled = true; };
   }, []);
 
-  if (checking) return <div className={`min-h-screen ${cream}`} />;
-  return authenticated ? <Dashboard onLogout={() => setAuthenticated(false)} /> : <LoginForm onSuccess={() => setAuthenticated(true)} />;
+  // Police du design system (Montserrat), chargée uniquement sur l'admin.
+  useEffect(() => {
+    const id = "ds-montserrat";
+    if (document.getElementById(id)) return;
+    const link = document.createElement("link");
+    link.id = id;
+    link.rel = "stylesheet";
+    link.href = "https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap";
+    document.head.appendChild(link);
+  }, []);
+
+  return (
+    <div className="admin-ds font-ds text-ds-ink">
+      {checking ? <div className={`min-h-screen ${cream}`} /> : authenticated ? <Dashboard onLogout={() => setAuthenticated(false)} /> : <LoginForm onSuccess={() => setAuthenticated(true)} />}
+    </div>
+  );
 }

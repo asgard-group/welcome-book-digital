@@ -16,8 +16,10 @@ export default {
       fontFamily: {
         serif: ['General Sans', 'ui-sans-serif', 'system-ui', 'sans-serif'],
         sans: ['General Sans', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+        ds: ['Montserrat', 'Helvetica Neue', 'Arial', 'sans-serif'],
       },
       colors: {
+        ds: { ink: "#1C2626", muted: "#606767", line: "#DEDDD8", seg: "#F3F2ED", accent: "#1C2626", hover: "#E2E0D5", soft: "#3B4646", sky: "#81C6C1" },
         border: "hsl(var(--border))",
         input: "hsl(var(--input))",
         ring: "hsl(var(--ring))",
