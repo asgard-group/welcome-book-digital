@@ -108,6 +108,7 @@ export type BuildingData = {
     info?: Bilingual;
     contacts?: { name: string; role?: string; phone: string }[];
     email?: string;
+    providers?: { title?: Bilingual; detail?: Bilingual };
   };
 };
 

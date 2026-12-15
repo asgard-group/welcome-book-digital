@@ -66,7 +66,7 @@ type BuildingData = {
   schedule?: { arrivalLabel?: Bilingual; arrivalTime?: string; departureLabel?: Bilingual; departureTime?: string };
   /** Site Meeting : points de la liste de l'état des lieux. */
   inventory?: { items: string[] };
-  emergency?: { info?: Bilingual; contacts?: EmergencyContact[]; email?: string };
+  emergency?: { info?: Bilingual; contacts?: EmergencyContact[]; email?: string; providers?: { title?: Bilingual; detail?: Bilingual } };
 };
 
 type BuildingOption = { id: string; name: string; hasDefault?: boolean };
@@ -886,8 +886,9 @@ function TabUrgences({ data, onChange }: { data: BuildingData; onChange: (d: Bui
   const info = em.info ?? { fr: IS_MEETING ? "" : DEFAULT_EMERGENCY_INFO.fr, en: "" };
   const contacts = em.contacts ?? DEFAULT_EMERGENCY_CONTACTS;
   const email = em.email ?? DEFAULT_EMERGENCY_EMAIL;
+  const providers = em.providers ?? {};
   const set = (patch: Partial<NonNullable<BuildingData["emergency"]>>) =>
-    onChange({ ...data, emergency: { info, contacts, email, ...patch } });
+    onChange({ ...data, emergency: { info, contacts, email, providers: em.providers, ...patch } });
   const update = (i: number, c: EmergencyContact) => { const next = [...contacts]; next[i] = c; set({ contacts: next }); };
 
   return (
@@ -912,6 +913,12 @@ function TabUrgences({ data, onChange }: { data: BuildingData; onChange: (d: Bui
         ))}
         <AddButton label="Ajouter un contact" onClick={() => set({ contacts: [...contacts, { name: "", role: "", phone: "" }] })} />
       </div>
+
+      {IS_MEETING && (
+        <div className="rounded-none border border-ds-line bg-white p-4">
+          <BilingualInput label="Bloc Prestataires (laisser vide pour ne pas l'afficher)" value={providers.detail ?? { fr: "", en: "" }} onChange={(v) => set({ providers: { detail: v } })} multiline />
+        </div>
+      )}
 
       {!IS_MEETING && <div className="rounded-none border border-ds-line bg-white p-4">
         <Field label="Email de contact (laisser vide pour ne pas l'afficher)">
@@ -2314,10 +2321,10 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
             <div>
               <h1 className="text-5xl font-bold leading-none tracking-tight text-ds-ink md:text-6xl">Welcome books</h1>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               {!IS_MEETING && (
                 <button
-                  className="flex items-center gap-2 rounded-full bg-ds-seg px-5 py-2.5 text-sm font-semibold text-ds-ink hover:bg-ds-hover transition"
+                  className="flex items-center gap-2 whitespace-nowrap rounded-full bg-ds-seg px-5 py-2.5 text-sm font-semibold text-ds-ink hover:bg-ds-hover transition"
                   onClick={() => setView({ screen: "checkins" })}
                 >
                   <ClipboardCheck className="h-4 w-4" /> Check-ins
@@ -2325,7 +2332,7 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
               )}
               {IS_MEETING && (
                 <button
-                  className="flex items-center gap-2 rounded-full bg-ds-seg px-5 py-2.5 text-sm font-semibold text-ds-ink hover:bg-ds-hover transition"
+                  className="flex items-center gap-2 whitespace-nowrap rounded-full bg-ds-seg px-5 py-2.5 text-sm font-semibold text-ds-ink hover:bg-ds-hover transition"
                   onClick={() => setView({ screen: "inventories" })}
                 >
                   <ClipboardCheck className="h-4 w-4" /> États des lieux
@@ -2333,14 +2340,14 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
               )}
               {!IS_MEETING && (
                 <button
-                  className="flex items-center gap-2 rounded-full bg-ds-seg px-5 py-2.5 text-sm font-semibold text-ds-ink hover:bg-ds-hover transition"
+                  className="flex items-center gap-2 whitespace-nowrap rounded-full bg-ds-seg px-5 py-2.5 text-sm font-semibold text-ds-ink hover:bg-ds-hover transition"
                   onClick={() => setView({ screen: "emails" })}
                 >
                   <Mail className="h-4 w-4" /> Emails voyageurs
                 </button>
               )}
               <button
-                className="flex items-center gap-2 rounded-full bg-ds-accent px-5 py-2.5 text-sm font-semibold text-white hover:bg-ds-soft transition"
+                className="flex items-center gap-2 whitespace-nowrap rounded-full bg-ds-accent px-5 py-2.5 text-sm font-semibold text-white hover:bg-ds-soft transition"
                 onClick={() => setView({ screen: "new" })}
               >
                 <Plus className="h-4 w-4" /> Nouveau logement

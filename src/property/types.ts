@@ -59,6 +59,8 @@ export type PropertyData = {
     info?: Bilingual;
     contacts?: { name: string; role?: string; phone: string }[];
     email?: string;
+    /** Site Meeting : bloc libre (titre + texte, sans icône) sous les contacts, pour les prestataires. */
+    providers?: { title?: Bilingual; detail?: Bilingual };
   };
   /** Guest wifi network, separate from the main one above. Optional until every building sets it. */
   guestWifi?: {

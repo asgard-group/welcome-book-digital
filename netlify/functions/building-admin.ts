@@ -200,9 +200,16 @@ async function translateBuilding(raw: Record<string, unknown>, dict: Map<string,
     : undefined;
 
   // Page Urgences : seul le texte d'information est traduit (noms, rôles et numéros restent tels quels).
-  const rawEmergency = data.emergency as { info?: Bilingual } | undefined;
+  const rawEmergency = data.emergency as { info?: Bilingual; providers?: { title?: Bilingual; detail?: Bilingual } } | undefined;
+  const rawProviders = rawEmergency?.providers;
+  const providers = rawProviders?.detail?.fr?.trim()
+    ? {
+        title: rawProviders.title?.fr?.trim() ? await translateBilingual(rawProviders.title) : undefined,
+        detail: await translateBilingual(rawProviders.detail),
+      }
+    : undefined;
   const emergency = rawEmergency
-    ? { ...rawEmergency, info: rawEmergency.info?.fr?.trim() ? await translateBilingual(rawEmergency.info) : undefined }
+    ? { ...rawEmergency, info: rawEmergency.info?.fr?.trim() ? await translateBilingual(rawEmergency.info) : undefined, providers }
     : undefined;
 
   const accessTitle = await tr(data.accessTitle);
