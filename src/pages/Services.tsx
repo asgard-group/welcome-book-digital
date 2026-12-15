@@ -6,6 +6,7 @@ import { ArrowRight, Check, Mail, Plus, Wrench } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { WhatsAppIcon } from "@/components/WhatsAppIcon";
 import { servicesContact } from "@/property/emergency";
+import { ContactCard } from "@/components/ContactWidget";
 import type { PropertyData } from "@/property/types";
 import meetingImg from "@/assets/meeting.jpg";
 import kaffeImg from "@/assets/kaffe.jpg";
@@ -164,8 +165,11 @@ export default function Services() {
           </div>
         )}
 
-        {/* Jöro Space — uniquement sous l'onglet « En plus » */}
-        {active === "devis" && (
+        {/* Meeting : carte contact (la même que pour le WhatsApp des services). */}
+        {IS_MEETING && <ContactCard member={contact} t={t} />}
+
+        {/* Jöro Space — Living uniquement, sous l'onglet « En plus » */}
+        {!IS_MEETING && active === "devis" && (
           <div className="rounded-xl p-4 backdrop-blur-md bg-brand-surface/80 dark:bg-brand-ink/80 text-brand-ink dark:text-white">
             <h2 className="text-xl font-semibold text-brand-ink dark:text-white leading-tight text-left">
               {t.services.joroSpaceTitle}

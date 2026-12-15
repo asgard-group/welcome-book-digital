@@ -119,6 +119,8 @@ export type PropertyData = {
         notice?: Bilingual;
         /** Photo affichée dans la fenêtre de notice, sous le texte. */
         photo?: Photo;
+        /** Photos supplémentaires de la notice (affichées après `photo`). */
+        photos?: Photo[];
         /** Per-item image for "video" (equipment) sections. */
         imageUrl?: string;
       }[];
