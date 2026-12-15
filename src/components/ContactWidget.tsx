@@ -43,7 +43,7 @@ export function ContactCard({ member, t }: { member: EmergencyContact; t: Transl
 
 /** Contacts de la page Urgences : le premier est mis en avant, les autres (et l'email) sont repliés. */
 export function ContactWidget() {
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
   const { data: property } = useProperty();
   const custom = (property?.emergency?.contacts ?? []).filter((c) => c.name?.trim() && c.phone?.trim());
   const all = custom.length ? custom : DEFAULT_EMERGENCY_CONTACTS;
@@ -53,6 +53,9 @@ export function ContactWidget() {
   // Email : absent = adresse par défaut, vidé dans l'admin = pas d'email.
   // Meeting : pas d'email de contact affiché.
   const email = IS_MEETING ? "" : (property?.emergency?.email ?? DEFAULT_EMERGENCY_EMAIL).trim();
+  // Meeting : texte libre « Prestataires » (admin), affiché en tête du menu déroulant.
+  const providers = property?.emergency?.providers;
+  const providersText = IS_MEETING ? (providers?.detail?.[lang] || providers?.detail?.fr || "").trim() : "";
 
   return (
     <div className="space-y-3">
@@ -60,7 +63,7 @@ export function ContactWidget() {
         <ContactCard key={i} member={member} t={t} />
       ))}
 
-      {(others.length > 0 || (!IS_MEETING && email)) && (
+      {(others.length > 0 || providersText || (!IS_MEETING && email)) && (
         <Accordion type="single" collapsible>
           <AccordionItem value="other-contacts">
             <AccordionTrigger className="justify-start gap-2 hover:no-underline py-4 text-white lg:text-brand-ink dark:lg:text-white">
@@ -68,6 +71,12 @@ export function ContactWidget() {
             </AccordionTrigger>
             <AccordionContent className="pb-4">
               <div className="space-y-3 pt-1">
+                {providersText && (
+                  <div className="rounded-xl p-4 backdrop-blur-md bg-brand-surface/80 dark:bg-brand-ink/80 text-brand-ink dark:text-white">
+                    <p className="text-sm text-brand-ink/70 dark:text-white/70 whitespace-pre-line">{providersText}</p>
+                  </div>
+                )}
+
                 {others.map((member, i) => (
                   <ContactCard key={i} member={member} t={t} />
                 ))}
