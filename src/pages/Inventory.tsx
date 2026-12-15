@@ -195,7 +195,14 @@ export default function Inventory() {
   const { t, lang } = useLanguage();
   const c = t.inventory;
 
-  const items = useMemo(() => (property?.inventory?.items ?? []).filter((s) => s.trim()), [property]);
+  // Même filtre que côté serveur (les positions cochées en dépendent) ; l'anglais suit la même position.
+  const items = useMemo(() => {
+    const fr = property?.inventory?.items ?? [];
+    const en = property?.inventory?.itemsEn ?? [];
+    return fr
+      .map((label, i) => (lang === "en" && en[i]?.trim() ? en[i] : label))
+      .filter((_, i) => fr[i]?.trim());
+  }, [property, lang]);
   const [name, setName] = useState("");
   const [kind, setKind] = useState<Kind>("entree");
   const [website, setWebsite] = useState(""); // champ piège : invisible, rempli seulement par les robots

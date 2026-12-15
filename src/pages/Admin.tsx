@@ -828,10 +828,9 @@ function TabTextes({ data, onChange }: { data: BuildingData; onChange: (d: Build
       texts: { ...texts, menu, pages: { ...texts.pages, [key]: { ...texts.pages?.[key], ...patch } } },
     });
   };
-  // Les cartes suivent l'ordre des boutons de la page d'accueil ; l'écran de première connexion (Living seulement) et la page d'accueil restent en tête.
+  // Les cartes suivent l'ordre des boutons de la page d'accueil ; la page d'accueil reste en tête.
   const order = orderedMenuKeys(texts.menuOrder);
   const pages = [
-    ...(IS_MEETING ? [] : [TEXT_PAGES.find((p) => p.key === "onboarding")!]),
     TEXT_PAGES.find((p) => p.key === "welcome")!,
     ...order.map((k) => TEXT_PAGES.find((p) => p.key === k)!),
   ];
